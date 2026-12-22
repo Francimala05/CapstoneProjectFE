@@ -12,12 +12,14 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = (e) => {
     e.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
+    setLoading(true);
 
     if (
       !nome ||
@@ -28,19 +30,23 @@ function Register() {
       !confirmPassword
     ) {
       setErrorMessage("Tutti i campi sono obbligatori!");
+      setLoading(false);
       return;
     }
     if (username.length < 3 || username.length > 20) {
       setErrorMessage("Il campo username deve contenere minimo 3 caratteri");
+      setLoading(false);
       return;
     }
     if (password.length < 6 || password.length > 20) {
       setErrorMessage("Il campo password deve contenere minimo 6 caratteri");
+      setLoading(false);
       return;
     }
 
     if (password !== confirmPassword) {
       setErrorMessage("Le password non corrispondono!");
+      setLoading(false);
       return;
     }
 
@@ -113,7 +119,8 @@ function Register() {
       .catch((error) => {
         console.error("Errore durante la registrazione:", error);
         setErrorMessage(`Username o Email già utilizzata`);
-      });
+      })
+      .finally(() => setLoading(false));
   };
 
   return (
@@ -185,9 +192,8 @@ function Register() {
           />
         </Form.Group>
 
-        <Button variant="success" type="submit" className="mt-4 submit-button">
-          Continua
-        </Button>
+        <Button variant="success" type="submit" className="mt-4 submit-button" disabled={loading}>
+          {loading ? "Registrazione in corso, attendi..." : "Registrati"}</Button>
       </Form>
 
       <p className="mt-5 text-warning">
