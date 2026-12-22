@@ -46,7 +46,7 @@ function Register() {
 
     const newUser = { nome, cognome, username, email, password };
 
-    fetch("http://localhost:8085/utente/insert", {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/utente/insert`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

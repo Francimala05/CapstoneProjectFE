@@ -68,10 +68,10 @@ function GestioneMenu() {
 
   useEffect(() => {
     Promise.all([
-      fetch("http://localhost:8085/api/pizzas").then((res) => res.json()),
-      fetch("http://localhost:8085/api/panuozzi").then((res) => res.json()),
-      fetch("http://localhost:8085/api/fritti").then((res) => res.json()),
-      fetch("http://localhost:8085/api/drinks").then((res) => res.json()),
+      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/pizzas`).then((res) => res.json()),
+      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi`).then((res) => res.json()),
+      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti`).then((res) => res.json()),
+      fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks`).then((res) => res.json()),
     ])
       .then(([pizzasData, panuozziData, frittiData, bibiteData]) => {
         setPizzas(pizzasData);
@@ -145,7 +145,7 @@ function GestioneMenu() {
         formData.append("pizza", JSON.stringify(pizzaDTO));
 
         const response = await fetch(
-          `http://localhost:8085/api/pizzas?name=${encodeURIComponent(
+          `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/pizzas?name=${encodeURIComponent(
             name
           )}&formato=${encodeURIComponent(formato)}`,
           {
@@ -163,7 +163,7 @@ function GestioneMenu() {
       showAlert("Pizza aggiornata con successo!");
       setEditingPizzaKey(null);
 
-      const res = await fetch("http://localhost:8085/api/pizzas");
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/pizzas`);
       const data = await res.json();
       setPizzas(data);
     } catch (error) {
@@ -183,7 +183,7 @@ function GestioneMenu() {
   const saveFritto = async () => {
     try {
       const response = await fetch(
-        `http://localhost:8085/api/fritti/${editingFrittoId}`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti/${editingFrittoId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -193,7 +193,7 @@ function GestioneMenu() {
 
       if (!response.ok) throw new Error(await response.text());
 
-      const updated = await fetch("http://localhost:8085/api/fritti").then(
+      const updated = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti`).then(
         (r) => r.json()
       );
       setFritti(updated);
@@ -221,7 +221,7 @@ function GestioneMenu() {
   const saveBibita = async () => {
     try {
       const response = await fetch(
-        `http://localhost:8085/api/drinks/${editingBibitaId}`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks/${editingBibitaId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -231,7 +231,7 @@ function GestioneMenu() {
 
       if (!response.ok) throw new Error(await response.text());
 
-      const updated = await fetch("http://localhost:8085/api/drinks").then(
+      const updated = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks`).then(
         (r) => r.json()
       );
       setBibite(updated);
@@ -285,7 +285,7 @@ function GestioneMenu() {
         formData.append("panuozzo", JSON.stringify(dto));
 
         const res = await fetch(
-          `http://localhost:8085/api/panuozzi?name=${dto.name}&formato=${formato}`,
+          `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi?name=${dto.name}&formato=${formato}`,
           {
             method: "PUT",
             body: formData,
@@ -295,7 +295,7 @@ function GestioneMenu() {
         if (!res.ok) throw new Error(await res.text());
       }
 
-      const data = await fetch("http://localhost:8085/api/panuozzi").then((r) =>
+      const data = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi`).then((r) =>
         r.json()
       );
       setPanuozzi(data);

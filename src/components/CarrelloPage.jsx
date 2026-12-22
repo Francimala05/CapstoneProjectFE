@@ -124,8 +124,8 @@ function Carrello() {
 
     const url =
       deliveryMethod === "asporto"
-        ? "http://localhost:8085/api/ordini/asporto/invia"
-        : "http://localhost:8085/api/ordini/domicilio/invia";
+        ? `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/asporto/invia`
+        : `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/domicilio/invia`;
 
     try {
       const response = await fetch(url, {

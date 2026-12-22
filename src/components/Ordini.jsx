@@ -16,10 +16,10 @@ function Ordini() {
     const fetchOrdini = async () => {
       try {
         const [asportoRes, domicilioRes] = await Promise.all([
-          fetch("http://localhost:8085/api/ordini/asporto", {
+          fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/asporto`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          fetch("http://localhost:8085/api/ordini/domicilio", {
+          fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/domicilio`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);

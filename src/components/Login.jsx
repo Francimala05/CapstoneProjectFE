@@ -18,7 +18,7 @@ function Login() {
     const loginRequest = { username, password };
 
     // RICHIESTA LOGIN
-    fetch("http://localhost:8085/utente/login", {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/utente/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

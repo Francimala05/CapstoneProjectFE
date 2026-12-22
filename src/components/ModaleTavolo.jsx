@@ -111,7 +111,7 @@ function PrenotaTavolo({ show, handleClose }) {
       altrePreferenze: preferenze || "",
     };
 
-    fetch("http://localhost:8085/api/prenotazioni", {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

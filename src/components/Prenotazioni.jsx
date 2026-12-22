@@ -14,7 +14,7 @@ function Prenotazioni() {
   useEffect(() => {
     const fetchPrenotazioni = async () => {
       try {
-        const res = await fetch("http://localhost:8085/api/prenotazioni", {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
