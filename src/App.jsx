@@ -8,13 +8,9 @@ import Register from "./components/Registrazione";
 import Menu from "./components/Menu";
 import Footer from "./components/Footer";
 import Sudinoi from "./components/Sudinoi";
-import Shop from "./components/Shop";
-import Carrello from "./components/CarrelloPage";
-import SuccessOrder from "./components/SuccessOrder";
 import Profilo from "./components/Profilo";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
-import Ordini from "./components/Ordini";
 import Prenotazioni from "./components/Prenotazioni";
 import GestioneMenu from "./components/GestioneMenu";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -38,21 +34,10 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/" element={<HomePage />} />
         {/*UTENTE*/}
-        <Route path="/shop" element={<Shop />} />
         <Route path="/menù" element={<Menu />} />
         <Route path="/sudinoi" element={<Sudinoi />} />
-        <Route path="/carrello" element={<Carrello />} />
-        <Route path="/successorder" element={<SuccessOrder />} />
         <Route path="/profilo" element={<Profilo />} />
         {/*PROPRIETARIO*/}
-        <Route
-          path="/ordini"
-          element={
-            <ProtectedRoute requiredRole="PROPRIETARIO">
-              <Ordini />
-            </ProtectedRoute>
-          }
-        />
         <Route
           path="/prenotazioni"
           element={
