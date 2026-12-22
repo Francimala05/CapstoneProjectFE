@@ -63,12 +63,12 @@ function Shop() {
       try {
         const [pizzaData, panuozzoData, frittiData, bibiteData] =
           await Promise.all([
-            fetch("http://localhost:8085/api/pizzas").then((res) => res.json()),
-            fetch("http://localhost:8085/api/panuozzi").then((res) =>
+            fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/pizzas`).then((res) => res.json()),
+            fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi`).then((res) =>
               res.json()
             ),
-            fetch("http://localhost:8085/api/fritti").then((res) => res.json()),
-            fetch("http://localhost:8085/api/drinks").then((res) => res.json()),
+            fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti`).then((res) => res.json()),
+            fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks`).then((res) => res.json()),
           ]);
 
         console.log("Struttura dati pizza:", pizzaData);

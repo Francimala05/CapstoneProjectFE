@@ -38,7 +38,7 @@ function Profilo() {
   }, [navigate]);
 
   const fetchUserData = (username) => {
-    fetch(`http://localhost:8085/utente/get/${username}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/utente/get/${username}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${isLoggedIn}` },
     })
@@ -51,7 +51,7 @@ function Profilo() {
   };
 
   const fetchPrenotazioni = (username) => {
-    fetch(`http://localhost:8085/api/prenotazioni/utente/${username}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni/utente/${username}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${isLoggedIn}` },
     })
@@ -82,7 +82,7 @@ function Profilo() {
 
     console.log("Chiamata API per ordini con ID utente:", userId);
 
-    fetch(`http://localhost:8085/api/ordini/asporto/utente/${userId}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/asporto/utente/${userId}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${isLoggedIn}` },
     })
@@ -105,7 +105,7 @@ function Profilo() {
         setOrdiniAsporto([]);
       });
 
-    fetch(`http://localhost:8085/api/ordini/domicilio/utente/${userId}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/domicilio/utente/${userId}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${isLoggedIn}` },
     })

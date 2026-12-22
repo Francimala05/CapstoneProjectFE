@@ -16,7 +16,7 @@ function Menu() {
   const [isBibiteSectionVisible, setIsBibiteSectionVisible] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8085/api/pizzas")
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/pizzas`)
       .then((response) => response.json())
       .then((data) => {
         console.log("Dati ricevuti dal backend:", data);
@@ -30,7 +30,7 @@ function Menu() {
   }, []);
 
   useEffect(() => {
-    fetch("http://localhost:8085/api/panuozzi")
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi`)
       .then((response) => response.json())
       .then((data) => {
         console.log("Dati ricevuti dal backend per i panuozzi:", data);
@@ -42,7 +42,7 @@ function Menu() {
   }, []);
 
   useEffect(() => {
-    fetch("http://localhost:8085/api/fritti")
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti`)
       .then((response) => response.json())
       .then((data) => {
         setFritti(data);
@@ -53,7 +53,7 @@ function Menu() {
   }, []);
 
   useEffect(() => {
-    fetch("http://localhost:8085/api/drinks")
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks`)
       .then((response) => response.json())
       .then((data) => {
         setBibite(data);
