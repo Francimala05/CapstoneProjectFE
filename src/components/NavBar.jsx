@@ -59,14 +59,6 @@ function NavBar() {
                   <Nav.Link
                     className="me-3"
                     as={Link}
-                    to="/ordini"
-                    onClick={() => setExpanded(false)}
-                  >
-                    Ordini
-                  </Nav.Link>
-                  <Nav.Link
-                    className="me-3"
-                    as={Link}
                     to="/prenotazioni"
                     onClick={() => setExpanded(false)}
                   >
@@ -90,14 +82,6 @@ function NavBar() {
                     onClick={() => setExpanded(false)}
                   >
                     Home
-                  </Nav.Link>
-                  <Nav.Link
-                    className="me-3"
-                    as={Link}
-                    to="/shop"
-                    onClick={() => setExpanded(false)}
-                  >
-                    Ordina ora!
                   </Nav.Link>
                   <Nav.Link
                     className="me-3"
