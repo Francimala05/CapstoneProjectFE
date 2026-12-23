@@ -2,16 +2,13 @@ import React, { useEffect, useState } from "react";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
-import NavDropdown from "react-bootstrap/NavDropdown";
 import logo from "../assets/images/LogoPizzaPazzaGiallo.jpg";
 import { Link } from "react-router-dom";
-import { PersonCircle } from "react-bootstrap-icons";
 import { Button } from "react-bootstrap";
 import "../assets/styles/NavBar.css";
 import { getRuolo } from "../utils/auth";
 
 function NavBar() {
-  const isLoggedIn = localStorage.getItem("authToken");
   const ruolo = getRuolo();
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -89,6 +86,25 @@ function NavBar() {
                   >
                     Gestione Menù
                   </Nav.Link>
+                  <Nav.Link
+                    className="me-3 fw-bold"
+                    as={Link}
+                    to="/profilo"
+                    onClick={() => setExpanded(false)}
+                  >
+                    Il mio profilo
+                  </Nav.Link>
+                  <Nav.Link
+                    className="me-3"
+                    as="button"
+                    type="button"
+                    onClick={() => {
+                      setExpanded(false);
+                      handleLogout();
+                    }}
+                  >
+                    Logout
+                  </Nav.Link>
                 </>
               ) : (
                 <>
@@ -138,33 +154,6 @@ function NavBar() {
               </Button>
             )}
 
-            {isLoggedIn && ruolo === "PROPRIETARIO" && (
-            <Nav className="ms-auto mt-auto mx-2 me-lg-5">
-              {(
-                <NavDropdown
-                  title={<PersonCircle size={25} />}
-                  id="nav-dropdown-profile"
-                  className="text-center nav-dropdown-custom"
-                >
-                  <NavDropdown.Item
-                    as={Link}
-                    to="/profilo"
-                    className="text-center bg-success custom-profile-button mb-1"
-                    onClick={() => setExpanded(false)}
-                  >
-                    Il mio profilo
-                  </NavDropdown.Item>
-                  <NavDropdown.Item
-                    as={Button}
-                    className="text-center bg-danger custom-logout-button"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </NavDropdown.Item>
-                </NavDropdown>
-              )}
-            </Nav>
-            )}
           </Navbar.Collapse>
         </Container>
       </Navbar>
