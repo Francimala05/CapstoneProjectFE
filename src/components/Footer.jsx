@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { GeoAlt } from "react-bootstrap-icons";
-import { BsFacebook, BsInstagram, BsTelephone, BsWatch } from "react-icons/bs";
+import { BsFacebook, BsInstagram, BsTiktok, BsTelephone, BsWatch } from "react-icons/bs";
 
 const ORARI_FOOTER = [
   ["Lunedì", "16:00 – 00:00"],
@@ -71,12 +71,20 @@ const Footer = () => {
             >
               <BsInstagram />
             </a>
+            <a
+              href="https://www.tiktok.com/@pizza_pazzaleandro"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok Pizza Pazza"
+            >
+              <BsTiktok />
+            </a>
           </div>
         </div>
       </div>
 
       <div className="footer-fondo">
-        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.1.2
+        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.1.3
         <br />
         Designed by Francesco Malafronte
         <br />
