@@ -1,7 +1,7 @@
 import jwt_decode from "jwt-decode";
 
 export const MESSAGGIO_NON_AUTORIZZATO =
-  "Sessione scaduta o accesso non autorizzato. Accedi di nuovo come proprietario.";
+  "Sessione scaduta o accesso non autorizzato. Esci e rientra come proprietario per vedere le prenotazioni.";
 
 export function getToken() {
   return localStorage.getItem("authToken");
@@ -34,6 +34,25 @@ export function getRuolo() {
   } catch {
     return null;
   }
+}
+
+/** True se il token manca, è illeggibile o la sua scadenza (exp) è passata. */
+export function tokenScaduto() {
+  const token = getToken();
+  if (!token) return true;
+  try {
+    const decoded = jwt_decode(token);
+    return !decoded.exp || decoded.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
+/** Pulisce tutti i dati di sessione dal browser. */
+export function pulisciSessione() {
+  ["authToken", "username", "idUtente", "ruolo", "userData"].forEach((k) =>
+    localStorage.removeItem(k)
+  );
 }
 
 export function isProprietario() {

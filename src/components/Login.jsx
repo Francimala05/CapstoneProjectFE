@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Form, Button, Container, Alert } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../assets/styles/Login.css";
 import { salvaSessione } from "../utils/auth";
 
@@ -10,6 +10,8 @@ function Login() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
+  const messaggioSessione = location.state?.messaggio;
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -67,6 +69,7 @@ function Login() {
     <Container className="register-container">
       <h1 className="my-4 text-warning">Accedi</h1>
 
+      {messaggioSessione && <Alert variant="warning">{messaggioSessione}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
