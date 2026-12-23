@@ -18,8 +18,9 @@
 .timeline::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
+  /* La linea comincia al punto di inizio: niente tratto sopra, verso il passato */
+  top: 18px;
+  bottom: 18px;
   left: 19px;
   width: 4px;
   border-radius: 2px;
@@ -108,10 +109,10 @@
 }
 .timeline-progresso {
   position: absolute;
-  top: 0;
+  top: 18px;
   left: 19px;
   width: 4px;
-  height: 100%;
+  height: calc(100% - 36px);
   border-radius: 2px;
   background: linear-gradient(180deg, #ffc107, #c0392b);
   transform-origin: top;
@@ -161,7 +162,7 @@
   top: 0;
   width: 20px;
   height: 20px;
-  transform: translate(-50%, -50%) translateY(var(--punto-y, 0px))
+  transform: translate(-50%, -50%) translateY(var(--punto-y, 18px))
     scale(calc(1 + var(--fusione, 0) * 0.9));
   box-shadow: 0 0 calc(14px + var(--fusione, 0) * 26px) rgba(255, 193, 7, 0.9),
     0 0 calc(34px + var(--fusione, 0) * 40px) rgba(255, 193, 7, 0.45);
@@ -169,4 +170,36 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tappa-punto, .tappa-anno { transition: none; }
+}
+
+/* Punto di inizio in cima alla timeline: anello discreto, stessa famiglia
+   della palla, che ci si appoggia sopra all'apertura della pagina */
+.timeline-inizio {
+  position: absolute;
+  left: 21px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffc107;
+  background: #1b1e20;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.timeline-inizio::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffc107;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 575.98px) {
+  .timeline-inizio {
+    left: 17px;
+  }
 }
