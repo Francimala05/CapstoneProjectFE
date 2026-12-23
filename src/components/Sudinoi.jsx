@@ -74,18 +74,16 @@ function Sudinoi() {
   useReveal();
   const timelineRef = useRef(null);
 
-  // Pallino che parte dalla base e scende fluido con lo scroll (lerp con rAF):
-  // la posizione insegue quella di lettura senza salti, la linea lo segue.
-  // Alla fine una palla grande si accende quando il pallino la raggiunge.
+  // UNA sola palla che scende fluida con lo scroll (lerp con rAF).
+  // Ai punti di intersezione (le tappe) la palla si ingrandisce e si accende
+  // diventando tutt'uno col punto, poi torna normale proseguendo.
   useEffect(() => {
     const timeline = timelineRef.current;
     if (!timeline) return undefined;
     const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const palla = timeline.querySelector(".timeline-palla-finale");
     if (ridotto) {
       timeline.style.setProperty("--progresso", "1");
       timeline.querySelectorAll(".tappa").forEach((t) => t.classList.add("raggiunta"));
-      if (palla) palla.classList.add("accesa");
       return undefined;
     }
     let raf = null;
@@ -98,15 +96,20 @@ function Sudinoi() {
     };
     const applica = () => {
       timeline.style.setProperty("--progresso", String(corrente));
-      const puntoY = corrente * timeline.offsetHeight;
+      const puntoY = Math.min(corrente * timeline.offsetHeight, timeline.offsetHeight - 10);
       timeline.style.setProperty("--punto-y", `${puntoY}px`);
+      // Fusione coi punti di intersezione: vicino a una tappa la palla
+      // cresce e si accende in modo continuo (0 lontano, 1 sul punto).
+      let fusione = 0;
       timeline.querySelectorAll(".tappa").forEach((tappa) => {
-        tappa.classList.toggle("raggiunta", tappa.offsetTop + 20 <= puntoY);
+        const punto = tappa.querySelector(".tappa-punto");
+        const centro = tappa.offsetTop + punto.offsetTop + punto.offsetHeight / 2;
+        const distanza = Math.abs(puntoY - centro);
+        fusione = Math.max(fusione, Math.max(0, 1 - distanza / 90));
+        tappa.classList.toggle("raggiunta", centro <= puntoY);
+        tappa.classList.toggle("fusa", distanza < 45);
       });
-      if (palla) {
-        const centroPalla = palla.offsetTop + palla.offsetHeight / 2;
-        palla.classList.toggle("accesa", puntoY >= centroPalla - 30);
-      }
+      timeline.style.setProperty("--fusione", String(fusione * fusione * (3 - 2 * fusione)));
     };
     const passo = () => {
       raf = null;
@@ -155,14 +158,6 @@ function Sudinoi() {
             </div>
           </article>
         ))}
-        <div className="timeline-fine">
-          <span className="timeline-palla-finale" aria-hidden="true">
-            Oggi
-          </span>
-          <p className="timeline-fine-testo">
-            La storia continua, ogni sera, al forno.
-          </p>
-        </div>
       </div>
     </div>
   );
