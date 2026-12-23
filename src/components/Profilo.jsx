@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getRuolo } from "../utils/auth";
+import { authHeaders, getRuolo, isErroreAutorizzazione, MESSAGGIO_NON_AUTORIZZATO } from "../utils/auth";
 import "../assets/styles/Profilo.css";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
 import { useNavigate } from "react-router-dom";
@@ -38,12 +38,15 @@ function Profilo() {
   }, [navigate]);
 
   const fetchUserData = (username) => {
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/utente/get/${username}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/utente/get/${encodeURIComponent(username)}`, {
       method: "GET",
-      headers: { Authorization: `Bearer ${isLoggedIn}` },
+      headers: authHeaders(),
     })
       .then((response) => {
-        if (!response.ok) throw new Error("Errore nel recupero dei dati.");
+        if (isErroreAutorizzazione(response.status)) {
+          throw new Error(MESSAGGIO_NON_AUTORIZZATO);
+        }
+        if (!response.ok) throw new Error("Errore nel recupero dei dati del profilo.");
         return response.json();
       })
       .then((data) => setUserData(data))
@@ -51,13 +54,15 @@ function Profilo() {
   };
 
   const fetchPrenotazioni = (username) => {
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni/utente/${username}`, {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni/utente/${encodeURIComponent(username)}`, {
       method: "GET",
-      headers: { Authorization: `Bearer ${isLoggedIn}` },
+      headers: authHeaders(),
     })
       .then((response) => {
+        if (isErroreAutorizzazione(response.status)) {
+          throw new Error(MESSAGGIO_NON_AUTORIZZATO);
+        }
         if (response.status === 404) {
-          console.log("Nessuna prenotazione trovata per questo utente.");
           return [];
         }
         if (!response.ok) {
@@ -67,8 +72,8 @@ function Profilo() {
       })
       .then((data) => setPrenotazioni(data || []))
       .catch((err) => {
-        console.error("Errore nel recupero prenotazioni:", err.message);
         setPrenotazioni([]);
+        if (err.message === MESSAGGIO_NON_AUTORIZZATO) setError(err.message);
       });
   };
 
@@ -84,13 +89,16 @@ function Profilo() {
 
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/asporto/utente/${userId}`, {
       method: "GET",
-      headers: { Authorization: `Bearer ${isLoggedIn}` },
+      headers: authHeaders(),
     })
       .then((response) => {
         if (!response.ok) {
           if (response.status === 404) {
             console.log("Nessun ordine a asporto trovato per questo utente.");
             return [];
+          }
+          if (isErroreAutorizzazione(response.status)) {
+            throw new Error(MESSAGGIO_NON_AUTORIZZATO);
           }
           throw new Error(`Errore HTTP: ${response.status}`);
         }
@@ -101,13 +109,13 @@ function Profilo() {
         console.log("Dati ricevuti:", data);
       })
       .catch((err) => {
-        console.error("Errore nel recupero ordini asporto:", err.message);
         setOrdiniAsporto([]);
+        if (err.message === MESSAGGIO_NON_AUTORIZZATO) setError(err.message);
       });
 
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/ordini/domicilio/utente/${userId}`, {
       method: "GET",
-      headers: { Authorization: `Bearer ${isLoggedIn}` },
+      headers: authHeaders(),
     })
       .then((response) => {
         if (!response.ok) {
@@ -115,14 +123,17 @@ function Profilo() {
             console.log("Nessun ordine a domicilio trovato per questo utente.");
             return [];
           }
+          if (isErroreAutorizzazione(response.status)) {
+            throw new Error(MESSAGGIO_NON_AUTORIZZATO);
+          }
           throw new Error(`Errore HTTP: ${response.status}`);
         }
         return response.json();
       })
       .then((data) => setOrdiniDomicilio(data))
       .catch((err) => {
-        console.error("Errore nel recupero ordini domicilio:", err.message);
         setOrdiniDomicilio([]);
+        if (err.message === MESSAGGIO_NON_AUTORIZZATO) setError(err.message);
       });
   };
   const isPast = (item) => new Date(item.data + "T" + item.orario) < new Date();
@@ -187,7 +198,8 @@ function Profilo() {
                 <span> Username: </span>
                 {userData.username} <br />
                 <span> Email:</span> {userData.email} <br />
-                <span> Password:</span> *******
+                <span> Ruolo: </span>
+                {ruolo === "PROPRIETARIO" ? "Proprietario" : ruolo}
               </h5>
             </div>
           )}
