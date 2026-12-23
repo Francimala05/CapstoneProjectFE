@@ -48,7 +48,14 @@ function App() {
         {/*UTENTE*/}
         <Route path="/menù" element={<Menu />} />
         <Route path="/sudinoi" element={<Sudinoi />} />
-        <Route path="/profilo" element={<Profilo />} />
+        <Route
+          path="/profilo"
+          element={
+            <ProtectedRoute requiredRole="PROPRIETARIO">
+              <Profilo />
+            </ProtectedRoute>
+          }
+        />
         {/*PROPRIETARIO*/}
         <Route
           path="/prenotazioni"

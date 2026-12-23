@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import "../assets/styles/Sudinoi.css";
 import FotoStory from "../assets/images/PizzaPazzaStory1.jpg";
-import FotoFamily from "../assets/images/FotoFamily.jpg";
 import useReveal from "../hooks/useReveal";
 
 const TAPPE = [
@@ -31,40 +30,50 @@ const TAPPE = [
   },
   {
     anno: "1968",
-    titolo: "La prima pizzeria in piazza Amendola",
-    immagine: FotoFamily,
-    alt: "Foto di Famiglia",
+    titolo: "Nasce il panuozzo",
     testo: (
       <>
-        Una delle prime pizzerie (1968) di Gragnano era situata in piazza
-        Amendola (oggi Via Tommaso Sorrentino). Già da piccoli, all'età di 7
-        anni, tutti i fratellini e le sorelline venivano introdotti dal papà
-        nel mondo della farina. A volte questi piccoli si riposavano
-        addirittura sui sacchi di farina.
-      </>
-    ),
-  },
-  {
-    anno: "Il Panuozzo",
-    titolo: "Nasce il Panuozzo",
-    testo: (
-      <>
-        È stato anche lui ad ideare quello che sarà poi conosciuto nella zona e
-        oltre i confini come il Panuozzo, un leggero pezzo di pane cotto nel
-        forno. Prese un pezzo di pane detto "Cafone", lo aprì e
-        all'interno lo farcì con sugna e lardo, ricuocendolo nel forno,
-        facendogli prendere un sapore croccante e morbido al tempo stesso.
+        Nel 1968 Luigi apre una delle prime pizzerie di Gragnano, in piazza
+        Amendola, oggi Via Tommaso Sorrentino. I figli, ancora bambini,
+        vengono introdotti dal papà nel mondo della farina: tra impasti e
+        sacchi di farina su cui a volte si riposano, cresce in loro la
+        passione per questo mestiere. È proprio in quegli anni che Luigi
+        inventa il panuozzo: prende un pezzo di pane "cafone", lo apre, lo
+        farcisce con sugna e lardo e lo ricuoce in forno. Ne nasce una
+        specialità croccante fuori e morbida dentro, destinata a diventare
+        il simbolo di Gragnano.
       </>
     ),
   },
   {
     anno: "Oggi",
-    titolo: "Leandro e Pizza Pazza a Via Roma",
+    titolo: "Leandro e la sua Pizza Pazza",
     testo: (
       <>
-        Tra nostalgia e tradizione, uno dei suoi nipoti,{" "}
-        <b>Leandro Malafronte</b>, con la sua "Pizza Pazza", cerca di ammaliare
-        palati in cerca di fantasia, gusto e passione.
+        Oggi la tradizione continua in Via Roma con{" "}
+        <b>Leandro Malafronte</b>, nipote di Luigi, e la sua Pizza Pazza:
+        le ricette di famiglia incontrano fantasia, gusto e passione, dal
+        panuozzo alla pizza. E la storia continua a regalare soddisfazioni:
+        a novembre 2026, al Campionato Mondiale della Pizza DOC, Leandro ha
+        conquistato il primo posto al Trofeo Panuozzo DOC, davanti a Enrico
+        Malafronte: un riconoscimento importante per Gragnano e per
+        l'Associazione Panuozzo di Gragnano.
+        <span className="tappa-link-articoli">
+          <a
+            href="https://www.ecampania.it/news/food/530955/il-panuozzo-di-gragnano-conquista-il-mondo-leandro-ed-enrico-malafronte-sul-podio-del-trofeo-doc.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Leggi l'articolo su eCampania
+          </a>
+          <a
+            href="https://www.ilcorrierino.it/gragnano-trionfa-al-campionato-della-pizza-il-podio--di-leandro-e-enrico-malafronte-/46544.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Leggi l'articolo su Il Corrierino
+          </a>
+        </span>
       </>
     ),
   },
