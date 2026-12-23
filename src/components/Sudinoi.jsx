@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import "../assets/styles/Sudinoi.css";
 import FotoStory from "../assets/images/PizzaPazzaStory1.jpg";
+import FotoTrofeo from "../assets/images/TrofeoPanuozzoDoc.jpg";
 import useReveal from "../hooks/useReveal";
 
 const TAPPE = [
@@ -48,6 +49,8 @@ const TAPPE = [
   {
     anno: "Oggi",
     titolo: "Leandro e la sua Pizza Pazza",
+    immagine: FotoTrofeo,
+    alt: "Leandro Malafronte con il Trofeo Panuozzo DOC",
     testo: (
       <>
         Oggi la tradizione continua in Via Roma con{" "}
@@ -55,8 +58,8 @@ const TAPPE = [
         le ricette di famiglia incontrano fantasia, gusto e passione, dal
         panuozzo alla pizza. E la storia continua a regalare soddisfazioni:
         a novembre 2026, al Campionato Mondiale della Pizza DOC, Leandro ha
-        conquistato il primo posto al Trofeo Panuozzo DOC, davanti a Enrico
-        Malafronte: un riconoscimento importante per Gragnano e per
+        conquistato il primo posto al Trofeo Panuozzo DOC: un
+        riconoscimento importante per Gragnano e per
         l'Associazione Panuozzo di Gragnano.
         <span className="tappa-link-articoli">
           <a
@@ -65,13 +68,6 @@ const TAPPE = [
             rel="noopener noreferrer"
           >
             Leggi l'articolo su eCampania
-          </a>
-          <a
-            href="https://www.ilcorrierino.it/gragnano-trionfa-al-campionato-della-pizza-il-podio--di-leandro-e-enrico-malafronte-/46544.html"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Leggi l'articolo su Il Corrierino
           </a>
         </span>
       </>

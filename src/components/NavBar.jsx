@@ -87,7 +87,7 @@ function NavBar() {
                     Gestione Menù
                   </Nav.Link>
                   <Nav.Link
-                    className="me-3 fw-bold"
+                    className="me-3"
                     as={Link}
                     to="/profilo"
                     onClick={() => setExpanded(false)}
