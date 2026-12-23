@@ -47,12 +47,11 @@ function NavBar() {
           {ruolo !== "PROPRIETARIO" && (
           <Button
             variant="dark"
-            as={Link}
-            to="/prenota"
-            className="d-lg-none ms-auto me-2 navbar-prenota-mobile"
+            href="tel:+390819759774"
+            className="d-lg-none ms-auto me-2 navbar-chiama-mobile"
             onClick={() => setExpanded(false)}
           >
-            Prenota
+            Chiama ora
           </Button>
           )}
 
@@ -127,6 +126,16 @@ function NavBar() {
                 </>
               )}
             </Nav>
+
+            {ruolo !== "PROPRIETARIO" && (
+              <Button
+                variant="dark"
+                href="tel:+390819759774"
+                className="d-none d-lg-inline-flex ms-lg-3 navbar-chiama-desktop"
+              >
+                Chiama ora
+              </Button>
+            )}
 
             {isLoggedIn && (
             <Nav className="ms-auto mt-auto mx-2 me-lg-5">
