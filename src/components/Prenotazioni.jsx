@@ -11,7 +11,6 @@ function Prenotazioni() {
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [messaggio, setMessaggio] = useState(null);
-  const [eliminandoId, setEliminandoId] = useState(null);
   const [confermaId, setConfermaId] = useState(null);
   const navigate = useNavigate();
 
@@ -66,11 +65,29 @@ function Prenotazioni() {
     [p.utente?.cognome, p.utente?.nome].filter(Boolean).join(" ") ||
     "N/A";
 
+  // Il messaggio di esito si nasconde da solo dopo ~4 secondi.
+  useEffect(() => {
+    if (!messaggio) return undefined;
+    const timer = window.setTimeout(() => setMessaggio(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [messaggio]);
+
   const eliminaPrenotazione = async (p) => {
     setConfermaId(null);
-
     setMessaggio(null);
-    setEliminandoId(p.idPrenotazione);
+
+    // Rimozione ottimistica: sparisce subito dalla lista, senza aspettare
+    // la risposta del backend (che può metterci un po' a svegliarsi).
+    setPrenotazioni((prev) =>
+      prev.filter((x) => x.idPrenotazione !== p.idPrenotazione)
+    );
+    const ripristina = () =>
+      setPrenotazioni((prev) =>
+        prev.some((x) => x.idPrenotazione === p.idPrenotazione)
+          ? prev
+          : [...prev, p]
+      );
+
     try {
       const res = await fetch(
         `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni/${p.idPrenotazione}`,
@@ -78,6 +95,7 @@ function Prenotazioni() {
       );
 
       if (isErroreAutorizzazione(res.status)) {
+        ripristina();
         pulisciSessione();
         navigate("/login", { replace: true, state: { messaggio: MESSAGGIO_NON_AUTORIZZATO } });
         return;
@@ -86,17 +104,13 @@ function Prenotazioni() {
         throw new Error("Eliminazione non riuscita, riprova.");
       }
 
-      setPrenotazioni((prev) =>
-        prev.filter((x) => x.idPrenotazione !== p.idPrenotazione)
-      );
       setMessaggio({
         tipo: "successo",
         testo: `Prenotazione di ${nomeCliente(p)} eliminata.`,
       });
     } catch (err) {
+      ripristina();
       setMessaggio({ tipo: "errore", testo: err.message });
-    } finally {
-      setEliminandoId(null);
     }
   };
 
@@ -114,7 +128,11 @@ function Prenotazioni() {
       <div className="calendar-orders-container">
         <div className="calendar-container">
           <Calendar
-            onChange={setSelectedDate}
+            onChange={(data) => {
+              setSelectedDate(data);
+              setMessaggio(null);
+              setConfermaId(null);
+            }}
             value={selectedDate}
             locale="it-IT"
           />
@@ -186,7 +204,6 @@ function Prenotazioni() {
                     <button
                       type="button"
                       onClick={() => eliminaPrenotazione(p)}
-                      disabled={eliminandoId === p.idPrenotazione}
                       style={{
                         position: "relative",
                         zIndex: 6,
@@ -199,9 +216,7 @@ function Prenotazioni() {
                         cursor: "pointer",
                       }}
                     >
-                      {eliminandoId === p.idPrenotazione
-                        ? "Eliminazione..."
-                        : "Sì, elimina"}
+                      Sì, elimina
                     </button>
                     <button
                       type="button"

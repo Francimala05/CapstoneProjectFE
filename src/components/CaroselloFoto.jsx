@@ -43,12 +43,33 @@ const FOTO_HOME = [
 
 const INTERVALLO_AUTOPLAY = 4000;
 
-function CaroselloFoto({ titolo = "Dal nostro forno", foto = FOTO_HOME }) {
+function CaroselloFoto({ titolo = "Dal nostro forno", foto = FOTO_HOME, adattivo = false }) {
   const [indice, setIndice] = useState(0);
   const [inPausa, setInPausa] = useState(false);
+  // Solo carosello adattivo: rapporto naturale (larghezza/altezza) di ogni
+  // foto e larghezza della pista, per far seguire al contenitore l'altezza
+  // della foto corrente senza spazi neri né tagli.
+  const [rapporti, setRapporti] = useState({});
+  const [larghezzaPista, setLarghezzaPista] = useState(0);
   const pistaRef = useRef(null);
   const indiceRef = useRef(0);
   const scorrimentoProgrammatico = useRef(false);
+
+  useEffect(() => {
+    if (!adattivo || !pistaRef.current) return undefined;
+    const pista = pistaRef.current;
+    const aggiorna = () => setLarghezzaPista(pista.clientWidth);
+    aggiorna();
+    const osservatore = new ResizeObserver(aggiorna);
+    osservatore.observe(pista);
+    return () => osservatore.disconnect();
+  }, [adattivo]);
+
+  const rapportoCorrente = rapporti[indice];
+  const altezzaPista =
+    adattivo && rapportoCorrente && larghezzaPista
+      ? larghezzaPista / rapportoCorrente
+      : undefined;
 
   const vaiA = useCallback((nuovoIndice, comportamento = "smooth") => {
     const pista = pistaRef.current;
@@ -105,19 +126,34 @@ function CaroselloFoto({ titolo = "Dal nostro forno", foto = FOTO_HOME }) {
         onTouchEnd={() => setInPausa(false)}
       >
         <div
-          className="carosello-pista"
+          className={`carosello-pista${adattivo ? " carosello-pista-adattiva" : ""}`}
           ref={pistaRef}
           onScroll={onScroll}
           aria-live="off"
+          style={altezzaPista ? { height: `${altezzaPista}px` } : undefined}
         >
           {foto.map((f, i) => (
             <figure className="carosello-slide" key={`${f.alt}-${i}`}>
               <img
                 src={f.src}
                 alt={f.alt}
-                className={`carosello-foto${f.intera ? " carosello-foto-intera" : ""}`}
+                className={`carosello-foto${f.intera ? " carosello-foto-intera" : ""}${adattivo ? " carosello-foto-adattiva" : ""}`}
                 loading={i === 0 ? "eager" : "lazy"}
                 draggable="false"
+                onLoad={
+                  adattivo
+                    ? (e) => {
+                        const { naturalWidth, naturalHeight } = e.currentTarget;
+                        if (naturalWidth && naturalHeight) {
+                          setRapporti((prev) =>
+                            prev[i] === naturalWidth / naturalHeight
+                              ? prev
+                              : { ...prev, [i]: naturalWidth / naturalHeight }
+                          );
+                        }
+                      }
+                    : undefined
+                }
               />
               {f.didascalia && (
                 <figcaption className="carosello-didascalia">

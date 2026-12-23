@@ -73,6 +73,25 @@
   object-fit: contain;
   background: #141617;
 }
+
+/* Carosello adattivo (archivi): foto di dimensioni diverse mostrate intere,
+   senza tagli, spazi neri o bordo attorno. Il contenitore segue l'altezza
+   naturale della foto corrente con una transizione morbida. */
+.carosello-pista-adattiva {
+  align-items: flex-start;
+  overflow-y: hidden;
+  border-radius: 0;
+  box-shadow: none;
+  transition: height 0.5s ease;
+}
+.carosello-foto-adattiva {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  max-height: none;
+  object-fit: contain;
+  background: transparent;
+}
 .carosello-didascalia {
   position: absolute;
   left: 0;
@@ -165,6 +184,9 @@
 @media (prefers-reduced-motion: reduce) {
   .carosello-pista {
     scroll-behavior: auto;
+  }
+  .carosello-pista-adattiva {
+    transition: none;
   }
   .carosello-freccia,
   .carosello-puntino {
