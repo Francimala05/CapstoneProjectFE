@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./App.css";
 import NavBar from "./components/NavBar";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -19,6 +19,13 @@ import Prenota from "./components/Prenota";
 
 function App() {
   const location = useLocation();
+
+  // Sveglia subito il backend (piano free: si addormenta da fermo),
+  // così quando si apre il menù risponde già.
+  useEffect(() => {
+    const base = import.meta.env.VITE_API_URL || "http://localhost:8085";
+    fetch(`${base}/api/stato-locale`).catch(() => {});
+  }, []);
 
   const showNavBar =
     location.pathname !== "/login" &&

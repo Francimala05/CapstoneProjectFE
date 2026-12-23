@@ -147,7 +147,6 @@ function Sudinoi() {
       <h1 className="text-warning mb-5">Su di noi!</h1>
       <div className="timeline" ref={timelineRef}>
         <span className="timeline-progresso" aria-hidden="true" />
-        <span className="timeline-inizio" aria-hidden="true" />
         <span className="timeline-punto-mobile" aria-hidden="true" />
         {TAPPE.map((tappa) => (
           <article key={tappa.anno} className="tappa reveal">

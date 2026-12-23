@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import "../assets/styles/Menu.css";
-import { Row, Col, Spinner } from "react-bootstrap";
+import { Spinner } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
-import useReveal from "../hooks/useReveal";
 
 const prezzo = (v) => `€${Number(v).toFixed(2)}`;
+const CACHE_KEY = "pizzapazza-menu-cache-v1";
 
 function raggruppa(items) {
   return Object.values(
@@ -12,49 +12,58 @@ function raggruppa(items) {
       if (!acc[item.name]) {
         acc[item.name] = { name: item.name, toppings: item.toppings || [], formati: {} };
       }
-      acc[item.name].formati[item.formato === "700g" ? "700g" : item.formato] = item.price;
+      const formato = item.formato === "650g" ? "700g" : item.formato;
+      acc[item.name].formati[formato] = item.price;
       return acc;
     }, {})
   );
 }
 
-function RigaProdotto({ nome, ingredienti, prezzi }) {
+// Bibite/birre/vini: una riga per nome, formati e prezzi affiancati
+// (formato vuoto = solo prezzo, es. vini).
+function raggruppaBibite(items) {
+  const gruppi = new Map();
+  items.forEach((item) => {
+    if (!gruppi.has(item.name)) gruppi.set(item.name, { name: item.name, varianti: [] });
+    gruppi.get(item.name).varianti.push({ formato: item.formato || "", price: item.price });
+  });
+  gruppi.forEach((g) => g.varianti.sort((a, b) => Number(a.price) - Number(b.price)));
+  return [...gruppi.values()];
+}
+
+function Prezzi({ prezzi }) {
   return (
-    <Row className="prodotto-row align-items-center">
-      <Col xs={4} className="prodotto-nome">
-        <strong>{nome}</strong>
-      </Col>
-      <Col xs={4} className="prodotto-ingredienti">
-        {ingredienti && ingredienti.length > 0 ? ingredienti.join(", ") : ""}
-      </Col>
-      <Col xs={4} className={`prodotto-prezzi prezzi-${prezzi.length}`}>
-        {prezzi.map(([formato, valore]) => (
-          <span key={formato} className="prodotto-prezzo">
+    <div className="prodotto-prezzi">
+      {prezzi.map(([formato, valore]) => (
+        <span key={formato || "prezzo"} className="prezzo-blocco">
+          {formato ? <span className="prezzo-etichetta">{formato}</span> : null}
+          <span className="prodotto-prezzo">
             {valore != null && Number(valore) > 0 ? prezzo(valore) : "–"}
           </span>
-        ))}
-      </Col>
-    </Row>
+        </span>
+      ))}
+    </div>
   );
 }
 
-function IntestazionePrezzi({ formati }) {
+// Due zone: sinistra nome + ingredienti sotto, destra prezzi.
+function RigaProdotto({ nome, ingredienti, prezzi }) {
   return (
-    <Row className="prodotto-row prodotto-intestazione align-items-center">
-      <Col xs={4}></Col>
-      <Col xs={4}></Col>
-      <Col xs={4} className={`prodotto-prezzi prezzi-${formati.length}`}>
-        {formati.map((formato) => (
-          <span key={formato} className="prodotto-prezzo">{formato}</span>
-        ))}
-      </Col>
-    </Row>
+    <div className="prodotto-row">
+      <div className="prodotto-info">
+        <strong className="prodotto-nome">{nome}</strong>
+        {ingredienti && ingredienti.length > 0 ? (
+          <p className="prodotto-ingredienti">{ingredienti.join(", ")}</p>
+        ) : null}
+      </div>
+      <Prezzi prezzi={prezzi} />
+    </div>
   );
 }
 
 function Sezione({ titolo, aperta, onToggle, children }) {
   return (
-    <section className="menu-sezione reveal">
+    <section className="menu-sezione">
       <button
         type="button"
         className="menu-sezione-titolo"
@@ -72,31 +81,57 @@ function Sezione({ titolo, aperta, onToggle, children }) {
   );
 }
 
+function leggiCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const dati = JSON.parse(raw);
+    if (!dati || !Array.isArray(dati.pizzas)) return null;
+    return dati;
+  } catch {
+    return null;
+  }
+}
+
 function Menu() {
-  const [pizzas, setPizzas] = useState([]);
-  const [panuozzi, setPanuozzi] = useState([]);
-  const [fritti, setFritti] = useState([]);
-  const [bibite, setBibite] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [cacheIniziale] = useState(leggiCache);
+  const [pizzas, setPizzas] = useState(cacheIniziale?.pizzas || []);
+  const [panuozzi, setPanuozzi] = useState(cacheIniziale?.panuozzi || []);
+  const [fritti, setFritti] = useState(cacheIniziale?.fritti || []);
+  const [bibite, setBibite] = useState(cacheIniziale?.bibite || []);
+  // Con la cache il menù compare subito; si aggiorna in background.
+  const [loading, setLoading] = useState(!cacheIniziale);
   const [visibili, setVisibili] = useState({ pizze: true, panuozzi: true, fritti: true, bibite: true });
 
   useEffect(() => {
     const base = import.meta.env.VITE_API_URL || "http://localhost:8085";
     Promise.all([
-      fetch(`${base}/api/pizzas`).then((r) => r.json()).catch(() => []),
-      fetch(`${base}/api/panuozzi`).then((r) => r.json()).catch(() => []),
-      fetch(`${base}/api/fritti`).then((r) => r.json()).catch(() => []),
-      fetch(`${base}/api/drinks`).then((r) => r.json()).catch(() => []),
+      fetch(`${base}/api/pizzas`).then((r) => r.json()).catch(() => null),
+      fetch(`${base}/api/panuozzi`).then((r) => r.json()).catch(() => null),
+      fetch(`${base}/api/fritti`).then((r) => r.json()).catch(() => null),
+      fetch(`${base}/api/drinks`).then((r) => r.json()).catch(() => null),
     ]).then(([pz, pn, fr, bb]) => {
-      setPizzas(Array.isArray(pz) ? pz : []);
-      setPanuozzi(Array.isArray(pn) ? pn : []);
-      setFritti(Array.isArray(fr) ? fr : []);
-      setBibite(Array.isArray(bb) ? bb : []);
+      const dati = {
+        pizzas: Array.isArray(pz) ? pz : pizzas,
+        panuozzi: Array.isArray(pn) ? pn : panuozzi,
+        fritti: Array.isArray(fr) ? fr : fritti,
+        bibite: Array.isArray(bb) ? bb : bibite,
+      };
+      setPizzas(dati.pizzas);
+      setPanuozzi(dati.panuozzi);
+      setFritti(dati.fritti);
+      setBibite(dati.bibite);
       setLoading(false);
+      if (Array.isArray(pz)) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(dati));
+        } catch {
+          // cache non disponibile: il menù resta quello appena scaricato
+        }
+      }
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useReveal([loading]);
 
   const toggle = (sezione) => setVisibili((prev) => ({ ...prev, [sezione]: !prev[sezione] }));
 
@@ -104,10 +139,6 @@ function Menu() {
   const formatiPanuozzi = panuozziGruppi.some((p) => Number(p.formati.Mezzo) > 0)
     ? ["Intero", "Mezzo"]
     : ["Intero"];
-
-  if (loading) {
-    return <Spinner animation="border" variant="warning" className="mt-3" />;
-  }
 
   return (
     <div className="pagina-menu">
@@ -118,65 +149,62 @@ function Menu() {
         </div>
       </header>
 
-      <Sezione titolo="Pizze" aperta={visibili.pizze} onToggle={() => toggle("pizze")}>
-        <IntestazionePrezzi formati={["Singola", "700g"]} />
-        {raggruppa(pizzas).map((pizza) => (
-          <RigaProdotto
-            key={pizza.name}
-            nome={pizza.name}
-            ingredienti={pizza.toppings}
-            prezzi={["Singola", "700g"].map((f) => [f, pizza.formati[f]])}
-          />
-        ))}
-      </Sezione>
+      {loading ? (
+        <div className="menu-caricamento" role="status">
+          <Spinner animation="border" variant="warning" />
+          <p>Caricamento menù...</p>
+        </div>
+      ) : (
+        <>
+          <Sezione titolo="Pizze" aperta={visibili.pizze} onToggle={() => toggle("pizze")}>
+            {raggruppa(pizzas).map((pizza) => (
+              <RigaProdotto
+                key={pizza.name}
+                nome={pizza.name}
+                ingredienti={pizza.toppings}
+                prezzi={["Singola", "700g"].map((f) => [f, pizza.formati[f]])}
+              />
+            ))}
+            <p className="menu-nota-cornicione">
+              Pizza Pazza: cornicione ripieno di ricotta o crocchè{" "}
+              <strong>+€1,00 singola / +€2,00 700g</strong>
+            </p>
+          </Sezione>
 
-      <Sezione titolo="Panuozzi" aperta={visibili.panuozzi} onToggle={() => toggle("panuozzi")}>
-        <IntestazionePrezzi formati={formatiPanuozzi} />
-        {panuozziGruppi.map((panuozzo) => (
-          <RigaProdotto
-            key={panuozzo.name}
-            nome={panuozzo.name}
-            ingredienti={panuozzo.toppings}
-            prezzi={formatiPanuozzi.map((f) => [f, panuozzo.formati[f]])}
-          />
-        ))}
-      </Sezione>
+          <Sezione titolo="Panuozzi" aperta={visibili.panuozzi} onToggle={() => toggle("panuozzi")}>
+            {panuozziGruppi.map((panuozzo) => (
+              <RigaProdotto
+                key={panuozzo.name}
+                nome={panuozzo.name}
+                ingredienti={panuozzo.toppings}
+                prezzi={formatiPanuozzi.map((f) => [f, panuozzo.formati[f]])}
+              />
+            ))}
+          </Sezione>
 
-      <Sezione titolo="Rosticceria" aperta={visibili.fritti} onToggle={() => toggle("fritti")}>
-        {fritti.map((fritto) => (
-          <Row key={fritto.id} className="prodotto-row align-items-center">
-            <Col xs={4} className="prodotto-nome">
-              <strong>{fritto.name}</strong>
-            </Col>
-            <Col xs={4} className="prodotto-ingredienti"></Col>
-            <Col xs={4} className="prodotto-prezzi prezzi-1">
-              <span className="prodotto-prezzo prodotto-prezzo-singolo">
-                {prezzo(fritto.price)}
-              </span>
-            </Col>
-          </Row>
-        ))}
-      </Sezione>
+          <Sezione titolo="Rosticceria" aperta={visibili.fritti} onToggle={() => toggle("fritti")}>
+            {fritti.map((fritto) => (
+              <RigaProdotto
+                key={fritto.id ?? fritto.name}
+                nome={fritto.name}
+                prezzi={[["", fritto.price]]}
+              />
+            ))}
+          </Sezione>
 
-      <Sezione titolo="Bibite" aperta={visibili.bibite} onToggle={() => toggle("bibite")}>
-        {bibite.map((bibita) => (
-          <Row key={bibita.id} className="prodotto-row align-items-center">
-            <Col xs={4} className="prodotto-nome">
-              <strong>{bibita.name}</strong>
-            </Col>
-            <Col xs={4} className="prodotto-ingredienti">
-              {bibita.formato}
-            </Col>
-            <Col xs={4} className="prodotto-prezzi prezzi-1">
-              <span className="prodotto-prezzo prodotto-prezzo-singolo">
-                {prezzo(bibita.price)}
-              </span>
-            </Col>
-          </Row>
-        ))}
-      </Sezione>
+          <Sezione titolo="Bibite" aperta={visibili.bibite} onToggle={() => toggle("bibite")}>
+            {raggruppaBibite(bibite).map((bibita) => (
+              <RigaProdotto
+                key={bibita.name}
+                nome={bibita.name}
+                prezzi={bibita.varianti.map((v) => [v.formato, v.price])}
+              />
+            ))}
+          </Sezione>
 
-      <div className="menu-coperto">Coperto €1.50</div>
+          <div className="menu-coperto">Coperto €1.50</div>
+        </>
+      )}
     </div>
   );
 }

@@ -172,34 +172,3 @@
   .tappa-punto, .tappa-anno { transition: none; }
 }
 
-/* Punto di inizio in cima alla timeline: anello discreto, stessa famiglia
-   della palla, che ci si appoggia sopra all'apertura della pagina */
-.timeline-inizio {
-  position: absolute;
-  left: 21px;
-  top: 18px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #ffc107;
-  background: #1b1e20;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 1;
-}
-.timeline-inizio::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #ffc107;
-  transform: translate(-50%, -50%);
-}
-@media (max-width: 575.98px) {
-  .timeline-inizio {
-    left: 17px;
-  }
-}
