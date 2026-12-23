@@ -52,7 +52,7 @@ function HomePage() {
         )}
       </div>
     </section>
-    <CaroselloFoto />
+    {!proprietario && <CaroselloFoto />}
     </>
   );
 }

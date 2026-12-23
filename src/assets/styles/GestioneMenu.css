@@ -124,3 +124,123 @@
   padding: 1rem;
   text-align: center;
 }
+
+/* ===== V 1.3.2: Gestione Menù a due zone come il menù pubblico =====
+   Card crema, nomi/prezzi scuri leggibili, niente colonne sovrapposte. */
+.gestione-menu .gestione-lista {
+  background: #fff8e7;
+  color: #1b1e20;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  padding: 0.5rem 1.3rem 0.8rem;
+  margin-top: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+.gestione-menu .gestione-riga {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: 0.8rem 0.1rem;
+  border-bottom: 2px dotted rgba(27, 30, 32, 0.28);
+  border-radius: 0;
+  text-align: left;
+}
+.gestione-menu .gestione-lista > div:last-child .gestione-riga,
+.gestione-menu .gestione-lista > .gestione-riga:last-child {
+  border-bottom: none;
+}
+.gestione-riga-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gestione-riga-nome {
+  display: block;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: #1b1e20;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.gestione-riga-dettaglio {
+  margin: 0.18rem 0 0.5rem;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #6b6f72;
+  text-align: left;
+}
+.gestione-prezzi {
+  display: flex;
+  gap: 1.2rem;
+  flex: 0 0 auto;
+  padding-top: 0.1rem;
+}
+.gestione-prezzo-blocco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 4.1rem;
+}
+.gestione-prezzo-etichetta {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b8860b;
+  white-space: nowrap;
+}
+.gestione-prezzo {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: #1b1e20;
+  white-space: nowrap;
+}
+.gestione-menu .gestione-lista .btn-modifica {
+  color: #8a6508;
+  border-color: #b8860b;
+  background: transparent;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+}
+.gestione-menu .gestione-lista .btn-modifica:hover,
+.gestione-menu .gestione-lista .btn-modifica:focus-visible {
+  background: #ffc107;
+  border-color: #ffc107;
+  color: #1b1e20;
+}
+/* Riga in modifica: form a tutta larghezza, etichette scure */
+.gestione-menu .gestione-riga-modifica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gestione-riga-modifica .form-label,
+.gestione-riga-modifica strong {
+  color: #1b1e20;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+}
+.gestione-riga-modifica .row,
+.gestione-riga-modifica > .col-12 {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+@media (max-width: 767.98px) {
+  .gestione-menu .gestione-lista { padding: 0.35rem 0.85rem 0.6rem; }
+  .gestione-menu .gestione-riga { gap: 0.8rem; padding: 0.7rem 0; }
+  .gestione-riga-nome { font-size: 1rem; }
+  .gestione-riga-dettaglio { font-size: 0.86rem; }
+  .gestione-prezzi { gap: 0.85rem; }
+  .gestione-prezzo-blocco { min-width: 3.5rem; }
+  .gestione-prezzo { font-size: 0.98rem; }
+}

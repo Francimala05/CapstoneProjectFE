@@ -11,7 +11,39 @@ import {
   ToastContainer,
 } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
-import InterruttoreLocale from "./InterruttoreLocale";
+
+
+// V 1.3.2: riga a due zone come il menù pubblico
+// (sinistra nome + ingredienti + Modifica, destra prezzi con etichetta).
+function PrezziGestione({ prezzi }) {
+  return (
+    <div className="gestione-prezzi">
+      {prezzi.map(([formato, valore]) => (
+        <span key={formato || "prezzo"} className="gestione-prezzo-blocco">
+          {formato ? <span className="gestione-prezzo-etichetta">{formato}</span> : null}
+          <span className="gestione-prezzo">
+            {valore != null && Number(valore) > 0 ? `€${Number(valore).toFixed(2)}` : "–"}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function RigaGestione({ nome, dettaglio, prezzi, onModifica }) {
+  return (
+    <div className="gestione-riga">
+      <div className="gestione-riga-info">
+        <strong className="gestione-riga-nome">{nome}</strong>
+        {dettaglio ? <p className="gestione-riga-dettaglio">{dettaglio}</p> : null}
+        <Button size="sm" variant="outline-warning" className="btn-modifica" onClick={onModifica}>
+          Modifica
+        </Button>
+      </div>
+      <PrezziGestione prezzi={prezzi} />
+    </div>
+  );
+}
 
 function GestioneMenu() {
   const [pizzas, setPizzas] = useState([]);
@@ -382,12 +414,13 @@ function GestioneMenu() {
   const panuozziFiltrati = panuozziGrouped.filter(([, v]) => corrisponde(v.name));
   const frittiFiltrati = fritti.filter((f) => corrisponde(f.name));
   const bibiteFiltrate = bibite.filter((b) => corrisponde(b.name));
+  const formatiPanuozzi = panuozziGrouped.some(([, v]) => Number(v.formati.Mezzo) > 0)
+    ? ["Intero", "Mezzo"]
+    : ["Intero"];
 
   return (
     <div className="gestione-menu">
       <h4 className="text-warning menu-title">Gestionale Menù</h4>
-
-      <InterruttoreLocale />
 
       <div className="gestione-layout">
       <div className="gestione-colonna-form">
@@ -455,18 +488,10 @@ function GestioneMenu() {
       </h5>
 
       <div className={`gestione-sezione ${sectionsVisible.pizza || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
-          <Row className="prodotto-row prodotto-intestazione align-items-center">
-            <Col xs={4}></Col>
-            <Col xs={4}></Col>
-            <Col xs={4} className="prodotto-prezzi">
-              <span className="prodotto-prezzo">Singola</span>
-              <span className="prodotto-prezzo">700g</span>
-            </Col>
-          </Row>
           {pizzeFiltrate.length === 0 && <p className="gestione-vuoto">Nessuna pizza trovata.</p>}
           {pizzeFiltrate.map(([key, pizza]) =>
             editingPizzaKey === key ? (
-              <div key={key} className="prodotto-row">
+              <div key={key} className="gestione-riga gestione-riga-modifica">
                 <Col xs={12}>
                   <strong>{pizza.name}</strong>
                   <Form.Group className="mb-2 mt-2">
@@ -485,22 +510,16 @@ function GestioneMenu() {
                 </Col>
               </div>
             ) : (
-              <Row key={key} className="prodotto-row align-items-center">
-                <Col xs={4} className="prodotto-nome">
-                  <strong>{pizza.name}</strong>
-                  <div>
-                    <Button size="sm" variant="outline-warning" className="btn-modifica" onClick={() => startEditPizza(key, pizza)}>Modifica</Button>
-                  </div>
-                </Col>
-                <Col xs={4} className="prodotto-ingredienti">{(pizza.toppings || []).join(", ")}</Col>
-                <Col xs={4} className="prodotto-prezzi">
-                  {["Singola", "700g"].map((formato) => (
-                    <span key={formato} className="prodotto-prezzo">
-                      {(pizza.formati[formato] ?? (formato === "700g" ? pizza.formati["650g"] : undefined)) != null ? `€${Number(pizza.formati[formato] ?? pizza.formati["650g"]).toFixed(2)}` : "–"}
-                    </span>
-                  ))}
-                </Col>
-              </Row>
+              <RigaGestione
+                key={key}
+                nome={pizza.name}
+                dettaglio={(pizza.toppings || []).join(", ")}
+                prezzi={["Singola", "700g"].map((formato) => [
+                  formato,
+                  pizza.formati[formato] ?? (formato === "700g" ? pizza.formati["650g"] : undefined),
+                ])}
+                onModifica={() => startEditPizza(key, pizza)}
+              />
             )
           )}
         </div></div></div>
@@ -515,18 +534,10 @@ function GestioneMenu() {
       </h5>
 
       <div className={`gestione-sezione ${sectionsVisible.panuozzo || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
-          <Row className="prodotto-row prodotto-intestazione align-items-center">
-            <Col xs={4}></Col>
-            <Col xs={4}></Col>
-            <Col xs={4} className="prodotto-prezzi">
-              <span className="prodotto-prezzo">Intero</span>
-              <span className="prodotto-prezzo">Mezzo</span>
-            </Col>
-          </Row>
           {panuozziFiltrati.length === 0 && <p className="gestione-vuoto">Nessun panuozzo trovato.</p>}
           {panuozziFiltrati.map(([key, value]) =>
             editingPanuozzoKey === key ? (
-              <div key={key} className="prodotto-row">
+              <div key={key} className="gestione-riga gestione-riga-modifica">
                 <Col xs={12}>
                   <strong>{value.name}</strong>
                   <Form.Group className="mb-2 mt-2">
@@ -545,22 +556,13 @@ function GestioneMenu() {
                 </Col>
               </div>
             ) : (
-              <Row key={key} className="prodotto-row align-items-center">
-                <Col xs={4} className="prodotto-nome">
-                  <strong>{value.name}</strong>
-                  <div>
-                    <Button size="sm" variant="outline-warning" className="btn-modifica" onClick={() => startEditPanuozzo(key, value)}>Modifica</Button>
-                  </div>
-                </Col>
-                <Col xs={4} className="prodotto-ingredienti">{(value.toppings || []).join(", ")}</Col>
-                <Col xs={4} className="prodotto-prezzi">
-                  {["Intero", "Mezzo"].map((formato) => (
-                    <span key={formato} className="prodotto-prezzo">
-                      {value.formati[formato] != null ? `€${Number(value.formati[formato]).toFixed(2)}` : ""}
-                    </span>
-                  ))}
-                </Col>
-              </Row>
+              <RigaGestione
+                key={key}
+                nome={value.name}
+                dettaglio={(value.toppings || []).join(", ")}
+                prezzi={formatiPanuozzi.map((formato) => [formato, value.formati[formato]])}
+                onModifica={() => startEditPanuozzo(key, value)}
+              />
             )
           )}
         </div></div></div>
@@ -577,7 +579,7 @@ function GestioneMenu() {
       <div className={`gestione-sezione ${sectionsVisible.fritti || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
           {frittiFiltrati.length === 0 && <p className="gestione-vuoto">Nessun fritto trovato.</p>}
           {frittiFiltrati.map((fritto) => (
-            <Row key={fritto.id} className="fritto-row align-items-center mb-2">
+            <div key={fritto.id} className={editingFrittoId === fritto.id ? "gestione-riga gestione-riga-modifica" : undefined}>
               {editingFrittoId === fritto.id ? (
                 <>
                   <Col xs={6} md={8}>
@@ -616,26 +618,13 @@ function GestioneMenu() {
                   </Col>
                 </>
               ) : (
-                <>
-                  <Col xs={6} md={8}>
-                    {fritto.name}
-                  </Col>
-                  <Col xs={3} md={2} className="fritto-price">
-                    €{Number(fritto.price).toFixed(2)}
-                  </Col>
-                  <Col xs={3} md={2}>
-                    <Button
-                      size="sm"
-                      variant="outline-warning"
-                      className="btn-modifica"
-                      onClick={() => startEditFritto(fritto)}
-                    >
-                      Modifica
-                    </Button>
-                  </Col>
-                </>
+                <RigaGestione
+                  nome={fritto.name}
+                  prezzi={[["", fritto.price]]}
+                  onModifica={() => startEditFritto(fritto)}
+                />
               )}
-            </Row>
+            </div>
           ))}
         </div></div></div>
 
@@ -650,7 +639,7 @@ function GestioneMenu() {
       <div className={`gestione-sezione ${sectionsVisible.bibite || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="bibite-menu gestione-lista">
           {bibiteFiltrate.length === 0 && <p className="gestione-vuoto">Nessuna bibita trovata.</p>}
           {bibiteFiltrate.map((bibita) => (
-            <Row key={bibita.id} className="bibita-row align-items-center mb-2">
+            <div key={bibita.id} className={editingBibitaId === bibita.id ? "gestione-riga gestione-riga-modifica" : undefined}>
               {editingBibitaId === bibita.id ? (
                 <>
                   <Col xs={4} md={5}>
@@ -697,29 +686,13 @@ function GestioneMenu() {
                   </Col>
                 </>
               ) : (
-                <>
-                  <Col xs={4} md={5}>
-                    {bibita.name}
-                  </Col>
-                  <Col xs={3} md={3}>
-                    {bibita.formato}
-                  </Col>
-                  <Col xs={2} md={2} className="bibita-price">
-                    €{Number(bibita.price).toFixed(2)}
-                  </Col>
-                  <Col xs={3} md={2}>
-                    <Button
-                      size="sm"
-                      variant="outline-warning"
-                      className="btn-modifica"
-                      onClick={() => startEditBibita(bibita)}
-                    >
-                      Modifica
-                    </Button>
-                  </Col>
-                </>
+                <RigaGestione
+                  nome={bibita.name}
+                  prezzi={[[bibita.formato || "", bibita.price]]}
+                  onModifica={() => startEditBibita(bibita)}
+                />
               )}
-            </Row>
+            </div>
           ))}
         </div></div></div>
 

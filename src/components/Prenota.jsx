@@ -77,6 +77,19 @@ function Prenota() {
     setAlertVariant("danger");
   };
 
+  // Errore dal backend (o martedì chiuso): messaggio leggibile in alto,
+  // form resettato, pagina resta in alto così l'errore si legge subito.
+  const mostraErroreEResetta = (messaggio) => {
+    mostraErrore(messaggio);
+    setFormData(FORM_VUOTO);
+    // Torna in alto, sull'errore appena comparso sopra il form.
+    requestAnimationFrame(() => {
+      const el = document.querySelector(".prenota-alert-errore");
+      if (el) el.scrollIntoView({ behavior: "instant", block: "center" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  };
+
   const handlePrenotazione = (e) => {
     e.preventDefault();
     if (localeChiuso) {
@@ -99,7 +112,7 @@ function Prenota() {
     }
 
     if (dataPrenotazione.getDay() === 2) {
-      mostraErrore("Il martedì è la giornata di chiusura.");
+      mostraErroreEResetta("Il martedì è la giornata di chiusura: scegli un altro giorno.");
       return;
     }
 
@@ -141,7 +154,7 @@ function Prenota() {
       .then((response) => response.text())
       .then((text) => {
         if (text === "Prenotazione non disponibile o dati errati.") {
-          mostraErrore("La capienza massima della sala è stata raggiunta");
+          mostraErroreEResetta("La capienza massima della sala è stata raggiunta per quel giorno e orario.");
         } else if (text === "Prenotazione confermata!") {
           setConferma({
             nome: nome.trim(),
@@ -157,7 +170,7 @@ function Prenota() {
           setFormData(FORM_VUOTO);
           window.scrollTo({ top: 0, behavior: "instant" });
         } else if (text === "Disponibilità dei posti esaurita.") {
-          mostraErrore("Numero di posti disponibili esauriti.");
+          mostraErroreEResetta("Numero di posti disponibili esauriti per quel giorno e orario.");
         } else {
           try {
             const data = JSON.parse(text);
@@ -176,16 +189,23 @@ function Prenota() {
               setFormData(FORM_VUOTO);
               window.scrollTo({ top: 0, behavior: "instant" });
             } else {
-              mostraErrore(data.message || "Errore nella prenotazione");
+              mostraErroreEResetta(data.message || "Errore nella prenotazione, riprova.");
             }
           } catch (error) {
-            console.error("Errore nel parsing JSON:", error);
-            mostraErrore(`Errore durante la prenotazione: ${text}`);
+            // Risposta testuale del backend: mostrala così com'è, è già leggibile.
+            const pulito = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+            mostraErroreEResetta(
+              pulito && pulito.length < 300
+                ? pulito
+                : "Errore durante la prenotazione, riprova o chiamaci al 081 975 9774."
+            );
           }
         }
       })
-      .catch((error) => {
-        mostraErrore(`Errore durante la prenotazione: ${error.message}`);
+      .catch(() => {
+        mostraErroreEResetta(
+          "Non siamo riusciti a inviare la prenotazione: controlla la connessione e riprova, o chiamaci al 081 975 9774."
+        );
       })
       .finally(() => setInvioInCorso(false));
   };
@@ -227,6 +247,12 @@ function Prenota() {
             </Button>
           </div>
         ) : (
+          <>
+          {alertMessage && (
+            <Alert variant={alertVariant} className="prenota-alert-errore text-center" role="alert">
+              {alertMessage}
+            </Alert>
+          )}
           <Form onSubmit={handlePrenotazione} className="prenota-form">
             <div className="prenota-campi">
               <Form.Group controlId="formNome">
@@ -319,12 +345,6 @@ function Prenota() {
               </Alert>
             )}
 
-            {alertMessage && (
-              <Alert variant={alertVariant} className="mt-3 text-center">
-                {alertMessage}
-              </Alert>
-            )}
-
             <Button
               variant="warning"
               type="submit"
@@ -342,6 +362,7 @@ function Prenota() {
               </a>
             </p>
           </Form>
+          </>
         )}
       </section>
     </div>
