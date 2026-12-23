@@ -10,6 +10,8 @@ function Prenotazioni() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [messaggio, setMessaggio] = useState(null);
+  const [eliminandoId, setEliminandoId] = useState(null);
   const navigate = useNavigate();
 
 
@@ -58,6 +60,49 @@ function Prenotazioni() {
   const isPast = (prenotazione) =>
     new Date(prenotazione.data + "T" + prenotazione.orario) < new Date();
 
+  const nomeCliente = (p) =>
+    p.nome ||
+    [p.utente?.cognome, p.utente?.nome].filter(Boolean).join(" ") ||
+    "N/A";
+
+  const eliminaPrenotazione = async (p) => {
+    const dataFormattata = new Date(p.data).toLocaleDateString("it-IT");
+    const conferma = window.confirm(
+      `Eliminare la prenotazione di ${nomeCliente(p)} del ${dataFormattata} alle ${p.orario}?`
+    );
+    if (!conferma) return;
+
+    setMessaggio(null);
+    setEliminandoId(p.idPrenotazione);
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni/${p.idPrenotazione}`,
+        { method: "DELETE", headers: authHeaders() }
+      );
+
+      if (isErroreAutorizzazione(res.status)) {
+        pulisciSessione();
+        navigate("/login", { replace: true, state: { messaggio: MESSAGGIO_NON_AUTORIZZATO } });
+        return;
+      }
+      if (!res.ok) {
+        throw new Error("Eliminazione non riuscita, riprova.");
+      }
+
+      setPrenotazioni((prev) =>
+        prev.filter((x) => x.idPrenotazione !== p.idPrenotazione)
+      );
+      setMessaggio({
+        tipo: "successo",
+        testo: `Prenotazione di ${nomeCliente(p)} eliminata.`,
+      });
+    } catch (err) {
+      setMessaggio({ tipo: "errore", testo: err.message });
+    } finally {
+      setEliminandoId(null);
+    }
+  };
+
   const prenotazioniFiltrate = prenotazioni
     .filter((p) => isSameDay(new Date(p.data), selectedDate))
     .sort(
@@ -79,6 +124,17 @@ function Prenotazioni() {
         </div>
 
         <div className="ordini-info">
+          {messaggio && (
+            <p
+              role="status"
+              style={{
+                color: messaggio.tipo === "successo" ? "#ffc107" : "#e57373",
+                fontWeight: 600,
+              }}
+            >
+              {messaggio.testo}
+            </p>
+          )}
           {loading ? (
             <p>Caricamento prenotazioni...</p>
           ) : error ? (
@@ -94,12 +150,7 @@ function Prenotazioni() {
                 <h4>{p.orario}</h4>
 
                 <p>
-                  <strong>Cliente:</strong>{" "}
-                  {p.nome ||
-                    [p.utente?.cognome, p.utente?.nome]
-                      .filter(Boolean)
-                      .join(" ") ||
-                    "N/A"}
+                  <strong>Cliente:</strong> {nomeCliente(p)}
                 </p>
 
                 {(p.telefono || p.utente?.telefono) && (
@@ -120,6 +171,29 @@ function Prenotazioni() {
                     <strong>Note:</strong> {p.altrePreferenze}
                   </p>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => eliminaPrenotazione(p)}
+                  disabled={eliminandoId === p.idPrenotazione}
+                  style={{
+                    background: "transparent",
+                    color: "#e57373",
+                    border: "1px solid #e57373",
+                    borderRadius: "999px",
+                    padding: "0.35rem 1.1rem",
+                    fontWeight: 600,
+                    cursor:
+                      eliminandoId === p.idPrenotazione
+                        ? "wait"
+                        : "pointer",
+                    opacity: eliminandoId === p.idPrenotazione ? 0.6 : 1,
+                  }}
+                >
+                  {eliminandoId === p.idPrenotazione
+                    ? "Eliminazione..."
+                    : "Elimina"}
+                </button>
 
                 <hr className="order-separator" />
               </div>

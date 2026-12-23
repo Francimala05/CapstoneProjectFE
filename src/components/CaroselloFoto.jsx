@@ -6,44 +6,44 @@ import PizzaMargherita from "../assets/images/PizzaMargherita.jpg";
 import PizzaSpeciale from "../assets/images/PizzaSpeciale.jpg";
 import Carosello1 from "../assets/images/Carosello1.jpg";
 import Carosello2 from "../assets/images/Carosello2.jpg";
-import Carosello3 from "../assets/images/Carosello3.jpg";
+import PizzaNerano from "../assets/images/PizzaNerano.jpg";
 
-const FOTO = [
-  {
-    src: PanuozzoForno,
-    alt: "Panuozzo appena sfornato davanti al forno acceso",
-    didascalia: "Il panuozzo",
-  },
+const FOTO_HOME = [
   {
     src: PizzaMargherita,
     alt: "Pizza margherita con pomodoro, mozzarella e basilico",
-    didascalia: "La margherita",
+    didascalia: "La regina Margherita",
+  },
+  {
+    src: PanuozzoForno,
+    alt: "Panuozzo Capri appena sfornato davanti al forno acceso",
+    didascalia: "Panuozzo Capri",
   },
   {
     src: PizzaSpeciale,
-    alt: "Pizza speciale con melanzane e salsiccia",
-    didascalia: "Le nostre speciali",
+    alt: "Pizza Siciliana con melanzane e salsiccia",
+    didascalia: "Pizza Siciliana",
   },
   {
     src: Carosello1,
-    alt: "Pizza appena sfornata",
-    didascalia: "Dal nostro forno",
+    alt: "Pizza Vulcano appena sfornata",
+    didascalia: "Pizza Vulcano",
   },
   {
     src: Carosello2,
-    alt: "Panuozzo farcito pronto da servire",
-    didascalia: "Fatto a mano, ogni sera",
+    alt: "Pizza Napoletana pronta da servire",
+    didascalia: "Pizza Napoletana",
   },
   {
-    src: Carosello3,
-    alt: "Pizza con ingredienti freschi di stagione",
-    didascalia: "Ingredienti freschi",
+    src: PizzaNerano,
+    alt: "Pizza Nerano con zucchine, pancetta e scaglie di formaggio",
+    didascalia: "Pizza Nerano",
   },
 ];
 
 const INTERVALLO_AUTOPLAY = 4000;
 
-function CaroselloFoto() {
+function CaroselloFoto({ titolo = "Dal nostro forno", foto = FOTO_HOME }) {
   const [indice, setIndice] = useState(0);
   const [inPausa, setInPausa] = useState(false);
   const pistaRef = useRef(null);
@@ -52,7 +52,7 @@ function CaroselloFoto() {
 
   const vaiA = useCallback((nuovoIndice, comportamento = "smooth") => {
     const pista = pistaRef.current;
-    const totale = FOTO.length;
+    const totale = foto.length;
     const destinazione = ((nuovoIndice % totale) + totale) % totale;
     indiceRef.current = destinazione;
     setIndice(destinazione);
@@ -92,8 +92,8 @@ function CaroselloFoto() {
   };
 
   return (
-    <section className="carosello-sezione reveal" aria-label="Foto dal nostro forno">
-      <h2 className="carosello-titolo">Dal nostro forno</h2>
+    <section className="carosello-sezione reveal" aria-label={`Foto: ${titolo}`}>
+      <h2 className="carosello-titolo">{titolo}</h2>
 
       <div
         className="carosello"
@@ -110,18 +110,20 @@ function CaroselloFoto() {
           onScroll={onScroll}
           aria-live="off"
         >
-          {FOTO.map((foto, i) => (
-            <figure className="carosello-slide" key={foto.didascalia}>
+          {foto.map((f, i) => (
+            <figure className="carosello-slide" key={`${f.alt}-${i}`}>
               <img
-                src={foto.src}
-                alt={foto.alt}
+                src={f.src}
+                alt={f.alt}
                 className="carosello-foto"
                 loading={i === 0 ? "eager" : "lazy"}
                 draggable="false"
               />
-              <figcaption className="carosello-didascalia">
-                {foto.didascalia}
-              </figcaption>
+              {f.didascalia && (
+                <figcaption className="carosello-didascalia">
+                  {f.didascalia}
+                </figcaption>
+              )}
             </figure>
           ))}
         </div>
@@ -145,13 +147,13 @@ function CaroselloFoto() {
       </div>
 
       <div className="carosello-puntini" role="tablist" aria-label="Scegli la foto">
-        {FOTO.map((foto, i) => (
+        {foto.map((f, i) => (
           <button
-            key={foto.didascalia}
+            key={`${f.alt}-${i}`}
             type="button"
             role="tab"
             aria-selected={i === indice}
-            aria-label={`Vai alla foto ${i + 1}: ${foto.didascalia}`}
+            aria-label={`Vai alla foto ${i + 1}: ${f.didascalia || f.alt}`}
             className={`carosello-puntino${i === indice ? " attivo" : ""}`}
             onClick={() => vaiA(i)}
           />
