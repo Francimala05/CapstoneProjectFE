@@ -1,7 +1,7 @@
 import React from "react";
 import "./App.css";
 import NavBar from "./components/NavBar";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import HomePage from "./components/HomePage";
 import Login from "./components/Login";
 import Register from "./components/Registrazione";
@@ -15,15 +15,17 @@ import Prenotazioni from "./components/Prenotazioni";
 import GestioneMenu from "./components/GestioneMenu";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BarraFluttuante from "./components/BarraFluttuante";
+import Prenota from "./components/Prenota";
 
 function App() {
   const location = useLocation();
 
   const showNavBar =
-    location.pathname !== "/login" && location.pathname !== "/register";
+    location.pathname !== "/login" &&
+    location.pathname !== "/register" &&
+    location.pathname !== "/proprietario";
 
-  const showFooter =
-    location.pathname !== "/login" && location.pathname !== "/register";
+  const showFooter = showNavBar;
 
   return (
     <>
@@ -32,6 +34,8 @@ function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/proprietario" element={<Navigate to="/login" replace />} />
+        <Route path="/prenota" element={<Prenota />} />
         <Route path="/register" element={<Register />} />
         <Route path="/" element={<HomePage />} />
         {/*UTENTE*/}

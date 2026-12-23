@@ -98,7 +98,7 @@
   flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
-  margin-bottom: 1.4rem;
+  margin-bottom: 0;
 }
 .btn-cta {
   font-family: "Montserrat", sans-serif;
@@ -128,58 +128,14 @@
   border: 3px solid #fff8e7;
 }
 .btn-cta-prenota:hover {
-  background: #c0392b;
-  border-color: #c0392b;
-  color: #fff8e7;
+  background: #ffc107;
+  border-color: #ffc107;
+  color: #1b1e20;
   transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(192, 57, 43, 0.4);
+  box-shadow: 0 12px 24px rgba(255, 193, 7, 0.35);
 }
 
-.hero-telefono {
-  display: inline-block;
-  color: #fff8e7;
-  font-family: "Montserrat", sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.hero-telefono:hover {
-  color: #ffc107;
-}
 
-/* Striscia info sotto la hero */
-.striscia-info {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem 3rem;
-  padding: 1.4rem 1.25rem;
-  background: #24282b;
-  border-bottom: 3px solid #ffc107;
-  font-family: "Montserrat", sans-serif;
-  font-weight: 600;
-  color: #fff8e7;
-}
-.info-voce {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.info-voce svg {
-  color: #ffc107;
-  font-size: 1.25rem;
-  flex-shrink: 0;
-}
-.info-voce a {
-  color: #fff8e7;
-  text-decoration: none;
-}
-.info-voce a:hover {
-  color: #ffc107;
-}
 
 @media (max-width: 575.98px) {
   .hero {
@@ -188,10 +144,5 @@
   .btn-cta {
     width: 100%;
     max-width: 340px;
-  }
-  .striscia-info {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
   }
 }

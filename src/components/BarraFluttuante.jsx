@@ -16,9 +16,6 @@ function BarraFluttuante() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const apriPrenotazione = () =>
-    window.dispatchEvent(new CustomEvent("apri-prenotazione"));
-
   return (
     <nav
       className={`barra-fluttuante ${visibile ? "visibile" : ""}`}
@@ -33,14 +30,10 @@ function BarraFluttuante() {
         <BsJournalText />
         Menù
       </Link>
-      <button
-        type="button"
-        className="barra-azione barra-azione-prenota"
-        onClick={apriPrenotazione}
-      >
+      <Link className="barra-azione barra-azione-prenota" to="/prenota">
         <BsCalendarCheck />
         Prenota
-      </button>
+      </Link>
     </nav>
   );
 }
