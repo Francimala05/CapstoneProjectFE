@@ -217,11 +217,21 @@
   overflow-wrap: break-word;
 }
 .prodotto-prezzi { text-align: right; font-weight: bold; }
-.prodotto-prezzo { display: inline-block; white-space: nowrap; }
-.prodotto-prezzo:not(:last-child) { margin-right: 10px; }
+.prodotto-prezzo { display: inline-block; width: 50%; text-align: right; white-space: nowrap; box-sizing: border-box; }
+
 @media (max-width: 576px) {
   .fritti-menu .prodotto-row { font-size: 1rem; padding: 12px 4px; }
   .prodotto-ingredienti { font-size: 0.85rem; }
   .prodotto-prezzo { font-size: 0.9rem; }
-  .prodotto-prezzo:not(:last-child) { margin-right: 6px; }
+}
+
+.prodotto-intestazione {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: bold;
+  color: #ffc107;
+  padding-top: 10px;
+  padding-bottom: 5px;
+}
+@media (max-width: 576px) {
+  .prodotto-intestazione .prodotto-prezzo { font-size: 0.85rem; }
 }
