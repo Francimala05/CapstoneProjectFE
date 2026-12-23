@@ -28,8 +28,9 @@ function raggruppaBibite(items) {
     gruppi.get(item.name).varianti.push({ formato: item.formato || "", price: item.price });
   });
   gruppi.forEach((g) => g.varianti.sort((a, b) => Number(a.price) - Number(b.price)));
-  // Ordine richiesto: prima acqua, poi gassate, poi birre, poi vini
-  // (a parità di categoria resta l'ordine di arrivo dal backend).
+  // Ordine richiesto: prima acqua, poi gassate, poi birre, poi vini.
+  // Birre e vini ordinati per prezzo crescente (prezzo minimo del gruppo);
+  // la Tuborg alla spina resta sempre l'ultima birra.
   const categoria = (nome) => {
     const n = nome.toLowerCase();
     if (n.includes("acqua")) return 0;
@@ -38,9 +39,14 @@ function raggruppaBibite(items) {
     if (n.includes("birra")) return 2;
     return 1; // gassate e altre bibite
   };
+  const prezzoMin = (g) => Math.min(...g.varianti.map((v) => Number(v.price)));
   return [...gruppi.values()]
     .map((g, i) => [categoria(g.name), i, g])
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .sort((a, b) => {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      if (a[0] === 2 || a[0] === 3) return prezzoMin(a[2]) - prezzoMin(b[2]) || a[1] - b[1];
+      return a[1] - b[1];
+    })
     .map(([, , g]) => g);
 }
 
