@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "../assets/styles/Menu.css";
+import "../assets/styles/GestioneMenu.css";
 import {
   Row,
   Col,
@@ -19,6 +20,32 @@ function GestioneMenu() {
   const [loading, setLoading] = useState(true);
   const [nuovo, setNuovo] = useState({ categoria: "pizza", name: "", formato: "", price: "", price2: "", toppings: "" });
   const [adding, setAdding] = useState(false);
+  const [ricerca, setRicerca] = useState("");
+  const [statoLocale, setStatoLocale] = useState({ chiuso: null, invio: false, messaggio: "" });
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/stato-locale`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((d) => setStatoLocale((prev) => ({ ...prev, chiuso: Boolean(d.chiusoManualmente) })))
+      .catch(() => setStatoLocale((prev) => ({ ...prev, messaggio: "Stato locale non disponibile al momento." })));
+  }, []);
+
+  const cambiaStatoLocale = async (chiudi) => {
+    if (chiudi && !window.confirm("Chiudere il locale? I clienti vedranno \u201cChiuso\u201d e non potranno prenotare online.")) return;
+    setStatoLocale((prev) => ({ ...prev, invio: true, messaggio: "" }));
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/stato-locale`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chiusoManualmente: chiudi }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const d = await res.json().catch(() => ({}));
+      setStatoLocale({ chiuso: Boolean(d.chiusoManualmente ?? chiudi), invio: false, messaggio: chiudi ? "Locale chiuso: badge e prenotazioni online bloccati." : "Locale riaperto: badge e prenotazioni online attivi." });
+    } catch (err) {
+      setStatoLocale((prev) => ({ ...prev, invio: false, messaggio: "Errore nel cambio stato: " + err.message }));
+    }
+  };
 
   const [sectionsVisible, setSectionsVisible] = useState({
     pizza: true,
@@ -365,10 +392,46 @@ function GestioneMenu() {
     }, {})
   );
 
+  const panuozziGrouped = Object.entries(
+    panuozzi.reduce((acc, item) => {
+      if (!acc[item.name]) {
+        acc[item.name] = { name: item.name, toppings: item.toppings, formati: {} };
+      }
+      acc[item.name].formati[item.formato] = item.price;
+      return acc;
+    }, {})
+  );
+  const q = ricerca.trim().toLowerCase();
+  const corrisponde = (nome) => !q || nome.toLowerCase().includes(q);
+  const pizzeFiltrate = pizzasGrouped.filter(([, v]) => corrisponde(v.name));
+  const panuozziFiltrati = panuozziGrouped.filter(([, v]) => corrisponde(v.name));
+  const frittiFiltrati = fritti.filter((f) => corrisponde(f.name));
+  const bibiteFiltrate = bibite.filter((b) => corrisponde(b.name));
+
   return (
-    <div>
+    <div className="gestione-menu">
       <h4 className="text-warning menu-title">Gestionale Menù</h4>
-      <Form onSubmit={aggiungiProdotto} className="mb-4 p-3" style={{ maxWidth: 520, margin: "0 auto" }}>
+
+      <div className={`stato-locale-card ${statoLocale.chiuso ? "chiuso" : ""}`}>
+        <span className="stato-locale-testo">
+          <span className="pallino" aria-hidden="true" />
+          {statoLocale.chiuso === null ? "Stato locale…" : statoLocale.chiuso ? "Locale chiuso" : "Locale aperto"}
+        </span>
+        <Form.Check
+          type="switch"
+          id="interruttore-chiusura-locale"
+          className="stato-locale-switch"
+          label={statoLocale.invio ? "Aggiorno…" : statoLocale.chiuso ? "Riapri il locale" : "Chiudi il locale"}
+          checked={Boolean(statoLocale.chiuso)}
+          disabled={statoLocale.invio || statoLocale.chiuso === null}
+          onChange={(e) => cambiaStatoLocale(e.target.checked)}
+        />
+        {statoLocale.messaggio && <span className="stato-locale-messaggio" role="status">{statoLocale.messaggio}</span>}
+      </div>
+
+      <div className="gestione-layout">
+      <div className="gestione-colonna-form">
+      <Form onSubmit={aggiungiProdotto} className="gestione-form-card">
         <h5 className="text-warning">Aggiungi prodotto</h5>
         <Form.Select className="mb-2" value={nuovo.categoria} onChange={(e) => setNuovo({ ...nuovo, categoria: e.target.value })}>
           <option value="pizza">Pizza</option>
@@ -389,7 +452,18 @@ function GestioneMenu() {
         )}
         <Button variant="success" type="submit" disabled={adding}>{adding ? "Aggiungo..." : "Aggiungi prodotto"}</Button>
       </Form>
+      </div>
 
+      <div className="gestione-colonna-liste">
+      <Form.Group className="gestione-ricerca" controlId="ricercaProdotti">
+        <Form.Control
+          type="search"
+          placeholder="Cerca un prodotto…"
+          value={ricerca}
+          onChange={(e) => setRicerca(e.target.value)}
+          aria-label="Cerca un prodotto per nome"
+        />
+      </Form.Group>
 
       <ToastContainer
         className="p-3"
@@ -417,11 +491,10 @@ function GestioneMenu() {
         className="menu-toggle text-warning"
         style={{ cursor: "pointer" }}
       >
-        Pizze {sectionsVisible.pizza ? <CaretDownFill /> : <CaretRightFill />}
+        Pizze <span className="gestione-conteggio">({pizzasGrouped.length})</span> {sectionsVisible.pizza || q ? <CaretDownFill /> : <CaretRightFill />}
       </h5>
 
-      {sectionsVisible.pizza && (
-        <div className="fritti-menu">
+      <div className={`gestione-sezione ${sectionsVisible.pizza || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
           <Row className="prodotto-row prodotto-intestazione align-items-center">
             <Col xs={4}></Col>
             <Col xs={4}></Col>
@@ -430,7 +503,8 @@ function GestioneMenu() {
               <span className="prodotto-prezzo">650g</span>
             </Col>
           </Row>
-          {pizzasGrouped.map(([key, pizza]) =>
+          {pizzeFiltrate.length === 0 && <p className="gestione-vuoto">Nessuna pizza trovata.</p>}
+          {pizzeFiltrate.map(([key, pizza]) =>
             editingPizzaKey === key ? (
               <div key={key} className="prodotto-row">
                 <Col xs={12}>
@@ -455,7 +529,7 @@ function GestioneMenu() {
                 <Col xs={4} className="prodotto-nome">
                   <strong>{pizza.name}</strong>
                   <div>
-                    <Button size="sm" variant="outline-warning" onClick={() => startEditPizza(key, pizza)}>Modifica</Button>
+                    <Button size="sm" variant="outline-warning" className="btn-modifica" onClick={() => startEditPizza(key, pizza)}>Modifica</Button>
                   </div>
                 </Col>
                 <Col xs={4} className="prodotto-ingredienti">{(pizza.toppings || []).join(", ")}</Col>
@@ -469,20 +543,18 @@ function GestioneMenu() {
               </Row>
             )
           )}
-        </div>
-      )}
+        </div></div></div>
 
       <h5
         onClick={() => toggleSection("panuozzo")}
         className="menu-toggle text-warning"
         style={{ cursor: "pointer" }}
       >
-        Panuozzi{" "}
-        {sectionsVisible.panuozzo ? <CaretDownFill /> : <CaretRightFill />}
+        Panuozzi <span className="gestione-conteggio">({panuozziGrouped.length})</span>{" "}
+        {sectionsVisible.panuozzo || q ? <CaretDownFill /> : <CaretRightFill />}
       </h5>
 
-      {sectionsVisible.panuozzo && (
-        <div className="fritti-menu">
+      <div className={`gestione-sezione ${sectionsVisible.panuozzo || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
           <Row className="prodotto-row prodotto-intestazione align-items-center">
             <Col xs={4}></Col>
             <Col xs={4}></Col>
@@ -491,15 +563,8 @@ function GestioneMenu() {
               <span className="prodotto-prezzo">Mezzo</span>
             </Col>
           </Row>
-          {Object.entries(
-            panuozzi.reduce((acc, item) => {
-              if (!acc[item.name]) {
-                acc[item.name] = { name: item.name, toppings: item.toppings, formati: {} };
-              }
-              acc[item.name].formati[item.formato] = item.price;
-              return acc;
-            }, {})
-          ).map(([key, value]) =>
+          {panuozziFiltrati.length === 0 && <p className="gestione-vuoto">Nessun panuozzo trovato.</p>}
+          {panuozziFiltrati.map(([key, value]) =>
             editingPanuozzoKey === key ? (
               <div key={key} className="prodotto-row">
                 <Col xs={12}>
@@ -524,7 +589,7 @@ function GestioneMenu() {
                 <Col xs={4} className="prodotto-nome">
                   <strong>{value.name}</strong>
                   <div>
-                    <Button size="sm" variant="outline-warning" onClick={() => startEditPanuozzo(key, value)}>Modifica</Button>
+                    <Button size="sm" variant="outline-warning" className="btn-modifica" onClick={() => startEditPanuozzo(key, value)}>Modifica</Button>
                   </div>
                 </Col>
                 <Col xs={4} className="prodotto-ingredienti">{(value.toppings || []).join(", ")}</Col>
@@ -538,21 +603,20 @@ function GestioneMenu() {
               </Row>
             )
           )}
-        </div>
-      )}
+        </div></div></div>
 
       <h5
         onClick={() => toggleSection("fritti")}
         className="menu-toggle text-warning"
         style={{ cursor: "pointer" }}
       >
-        Rosticceria{" "}
-        {sectionsVisible.fritti ? <CaretDownFill /> : <CaretRightFill />}
+        Rosticceria <span className="gestione-conteggio">({fritti.length})</span>{" "}
+        {sectionsVisible.fritti || q ? <CaretDownFill /> : <CaretRightFill />}
       </h5>
 
-      {sectionsVisible.fritti && (
-        <div className="fritti-menu">
-          {fritti.map((fritto) => (
+      <div className={`gestione-sezione ${sectionsVisible.fritti || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="fritti-menu gestione-lista">
+          {frittiFiltrati.length === 0 && <p className="gestione-vuoto">Nessun fritto trovato.</p>}
+          {frittiFiltrati.map((fritto) => (
             <Row key={fritto.id} className="fritto-row align-items-center mb-2">
               {editingFrittoId === fritto.id ? (
                 <>
@@ -603,6 +667,7 @@ function GestioneMenu() {
                     <Button
                       size="sm"
                       variant="outline-warning"
+                      className="btn-modifica"
                       onClick={() => startEditFritto(fritto)}
                     >
                       Modifica
@@ -612,20 +677,19 @@ function GestioneMenu() {
               )}
             </Row>
           ))}
-        </div>
-      )}
+        </div></div></div>
 
       <h5
         onClick={() => toggleSection("bibite")}
         className="menu-toggle text-warning"
         style={{ cursor: "pointer" }}
       >
-        Bibite {sectionsVisible.bibite ? <CaretDownFill /> : <CaretRightFill />}
+        Bibite <span className="gestione-conteggio">({bibite.length})</span> {sectionsVisible.bibite || q ? <CaretDownFill /> : <CaretRightFill />}
       </h5>
 
-      {sectionsVisible.bibite && (
-        <div className="bibite-menu">
-          {bibite.map((bibita) => (
+      <div className={`gestione-sezione ${sectionsVisible.bibite || q ? "aperta" : ""}`}><div className="gestione-sezione-inner"><div className="bibite-menu gestione-lista">
+          {bibiteFiltrate.length === 0 && <p className="gestione-vuoto">Nessuna bibita trovata.</p>}
+          {bibiteFiltrate.map((bibita) => (
             <Row key={bibita.id} className="bibita-row align-items-center mb-2">
               {editingBibitaId === bibita.id ? (
                 <>
@@ -687,6 +751,7 @@ function GestioneMenu() {
                     <Button
                       size="sm"
                       variant="outline-warning"
+                      className="btn-modifica"
                       onClick={() => startEditBibita(bibita)}
                     >
                       Modifica
@@ -696,9 +761,10 @@ function GestioneMenu() {
               )}
             </Row>
           ))}
-        </div>
-      )}
+        </div></div></div>
 
+      </div>
+      </div>
       <div className="coperto-text">Coperto €1.00</div>
     </div>
   );

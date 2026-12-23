@@ -76,7 +76,7 @@ const Footer = () => {
       </div>
 
       <div className="footer-fondo">
-        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.1.1
+        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.1.2
         <br />
         Designed by Francesco Malafronte
         <br />

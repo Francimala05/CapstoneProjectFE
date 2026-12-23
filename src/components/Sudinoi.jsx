@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import "../assets/styles/Sudinoi.css";
 import FotoStory from "../assets/images/PizzaPazzaStory1.jpg";
 import FotoFamily from "../assets/images/FotoFamily.jpg";
@@ -72,11 +72,50 @@ const TAPPE = [
 
 function Sudinoi() {
   useReveal();
+  const timelineRef = useRef(null);
+
+  // Linea che si riempie e punto luminoso che scende con lo scroll:
+  // il progresso segue la "posizione di lettura" (60% dell'altezza schermo).
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return undefined;
+    const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (ridotto) {
+      timeline.style.setProperty("--progresso", "1");
+      timeline.querySelectorAll(".tappa").forEach((t) => t.classList.add("raggiunta"));
+      return undefined;
+    }
+    let raf = null;
+    const aggiorna = () => {
+      raf = null;
+      const rect = timeline.getBoundingClientRect();
+      const lettura = window.innerHeight * 0.6;
+      const progresso = Math.min(1, Math.max(0, (lettura - rect.top) / rect.height));
+      timeline.style.setProperty("--progresso", String(progresso));
+      const puntoY = progresso * rect.height;
+      timeline.querySelectorAll(".tappa").forEach((tappa) => {
+        tappa.classList.toggle("raggiunta", tappa.offsetTop + 20 <= puntoY);
+      });
+    };
+    const onScroll = () => {
+      if (raf === null) raf = requestAnimationFrame(aggiorna);
+    };
+    aggiorna();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf !== null) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <div className="sudinoi">
       <h1 className="text-warning mb-5">Su di noi!</h1>
-      <div className="timeline">
+      <div className="timeline" ref={timelineRef}>
+        <span className="timeline-progresso" aria-hidden="true" />
+        <span className="timeline-punto-mobile" aria-hidden="true" />
         {TAPPE.map((tappa) => (
           <article key={tappa.anno} className="tappa reveal">
             <span className="tappa-punto" aria-hidden="true" />

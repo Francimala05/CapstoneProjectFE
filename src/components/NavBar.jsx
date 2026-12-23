@@ -44,6 +44,7 @@ function NavBar() {
             </Link>
           </Navbar.Brand>
 
+          {ruolo !== "PROPRIETARIO" && (
           <Button
             variant="dark"
             as={Link}
@@ -53,6 +54,7 @@ function NavBar() {
           >
             Prenota
           </Button>
+          )}
 
           <Navbar.Toggle
             aria-controls="responsive-navbar-nav"
