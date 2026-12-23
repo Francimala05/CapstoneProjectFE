@@ -425,7 +425,6 @@ function GestioneMenu() {
         <div className="pizza-menu">
           {pizzasGrouped.map(([key, pizza]) => (
             <Card key={key} className="pizza-card mb-3">
-              <Card.Img variant="top" src={pizza.imageUrl} alt={pizza.name} />
               <Card.Body>
                 <Card.Title className="d-flex align-items-center justify-content-between pizza-title">
                   <span>{pizza.name}</span>
@@ -501,7 +500,7 @@ function GestioneMenu() {
                     <Row>
                       {Object.entries(pizza.formati)
                         .sort(([a], [b]) => {
-                          const order = { Singola: 0, "700g": 1, "1kg": 2 };
+                          const order = { Singola: 0, "650g": 1 };
                           return (order[a] ?? 99) - (order[b] ?? 99);
                         })
                         .map(([formato, prezzo]) => (
@@ -510,7 +509,7 @@ function GestioneMenu() {
                             className="pizza-price"
                             style={{ marginBottom: 10 }}
                           >
-                            <strong>{formato}:</strong> <br /> €{prezzo}
+                            <strong>{formato}:</strong> €{Number(prezzo).toFixed(2)}
                           </Col>
                         ))}
                     </Row>
@@ -548,7 +547,6 @@ function GestioneMenu() {
             }, {})
           ).map(([key, value]) => (
             <Card key={key} className="panuozzo-card">
-              <Card.Img variant="top" src={value.imageUrl} alt={value.name} />
               <Card.Body>
                 <Card.Title className="d-flex align-items-center justify-content-between">
                   <span>{value.name}</span>
@@ -622,22 +620,14 @@ function GestioneMenu() {
                       {value.toppings.join(", ")}
                     </Card.Text>
                     <Row>
-                      {value.formati["Singolo"] && (
-                        <Col
-                          className="panuozzo-price"
-                          style={{ marginBottom: 10 }}
-                        >
-                          <strong>Singolo:</strong> <br />€
-                          {value.formati["Singolo"]}
+                      {value.formati["Intero"] != null && (
+                        <Col className="panuozzo-price" style={{ marginBottom: 10 }}>
+                          <strong>Intero:</strong> €{Number(value.formati["Intero"]).toFixed(2)}
                         </Col>
                       )}
-                      {value.formati["Intero"] && (
-                        <Col
-                          className="panuozzo-price"
-                          style={{ marginBottom: 10 }}
-                        >
-                          <strong>Intero:</strong> <br />€
-                          {value.formati["Intero"]}
+                      {value.formati["Mezzo"] != null && (
+                        <Col className="panuozzo-price" style={{ marginBottom: 10 }}>
+                          <strong>Mezzo:</strong> €{Number(value.formati["Mezzo"]).toFixed(2)}
                         </Col>
                       )}
                     </Row>
@@ -705,7 +695,7 @@ function GestioneMenu() {
                     {fritto.name}
                   </Col>
                   <Col xs={3} md={2} className="fritto-price">
-                    €{fritto.price}
+                    €{Number(fritto.price).toFixed(2)}
                   </Col>
                   <Col xs={3} md={2}>
                     <Button
@@ -789,7 +779,7 @@ function GestioneMenu() {
                     {bibita.formato}
                   </Col>
                   <Col xs={2} md={2} className="bibita-price">
-                    €{bibita.price}
+                    €{Number(bibita.price).toFixed(2)}
                   </Col>
                   <Col xs={3} md={2}>
                     <Button
@@ -807,7 +797,7 @@ function GestioneMenu() {
         </div>
       )}
 
-      <div className="coperto-text">Coperto 1€</div>
+      <div className="coperto-text">Coperto €1.00</div>
     </div>
   );
 }
