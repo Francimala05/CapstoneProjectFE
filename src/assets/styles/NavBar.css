@@ -14,14 +14,16 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-.navbar-prenota-mobile {
+.navbar-chiama-mobile, .navbar-chiama-desktop {
   font-weight: 700;
   border-radius: 999px;
   padding: 0.45rem 1.1rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.navbar-prenota-mobile:hover,
-.navbar-prenota-mobile:active {
+.navbar-chiama-mobile:hover,
+.navbar-chiama-mobile:active,
+.navbar-chiama-desktop:hover,
+.navbar-chiama-desktop:active {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }

@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "../assets/styles/HomePage.css";
 import PanuozzoForno from "../assets/images/PanuozzoForno.jpg";
-import { BsTelephone } from "react-icons/bs";
 import InterruttoreLocale from "./InterruttoreLocale";
 import CaroselloFoto from "./CaroselloFoto";
 import BadgeApertura from "./BadgeApertura";
@@ -43,10 +42,6 @@ function HomePage() {
               <Link to="/prenota" className="btn-cta btn-cta-prenota">
                 Prenota un tavolo
               </Link>
-              <a href="tel:+390819759774" className="btn-cta btn-cta-chiama">
-                <BsTelephone className="me-2" aria-hidden="true" />
-                Chiama ora
-              </a>
             </>
           )}
         </div>
