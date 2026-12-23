@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getRuolo } from "../utils/auth";
 import "../assets/styles/Profilo.css";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +16,7 @@ function Profilo() {
   const [isOrdiniVisible, setIsOrdiniVisible] = useState(false);
   const navigate = useNavigate();
   const isLoggedIn = localStorage.getItem("authToken");
-  const ruolo = localStorage.getItem("ruolo");
+  const ruolo = getRuolo();
   console.log("Ruolo attuale:", ruolo);
   useEffect(() => {
     const isLoggedIn = localStorage.getItem("authToken");

@@ -6,10 +6,11 @@ import InterruttoreLocale from "./InterruttoreLocale";
 import CaroselloFoto from "./CaroselloFoto";
 import BadgeApertura from "./BadgeApertura";
 import useReveal from "../hooks/useReveal";
+import { isProprietario } from "../utils/auth";
 
 function HomePage() {
   useReveal();
-  const proprietario = localStorage.getItem("ruolo") === "PROPRIETARIO";
+  const proprietario = isProprietario();
 
   return (
     <>

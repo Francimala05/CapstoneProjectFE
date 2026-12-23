@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "../assets/styles/Ordini.css";
+import { authHeaders, MESSAGGIO_NON_AUTORIZZATO, isErroreAutorizzazione } from "../utils/auth";
 
 function Prenotazioni() {
   const [prenotazioni, setPrenotazioni] = useState([]);
@@ -9,15 +10,17 @@ function Prenotazioni() {
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const token = localStorage.getItem("authToken");
 
   useEffect(() => {
     const fetchPrenotazioni = async () => {
       try {
         const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: authHeaders(),
         });
 
+        if (isErroreAutorizzazione(res.status)) {
+          throw new Error(MESSAGGIO_NON_AUTORIZZATO);
+        }
         if (!res.ok) {
           throw new Error("Errore nel caricamento delle prenotazioni.");
         }
@@ -33,7 +36,7 @@ function Prenotazioni() {
     };
 
     fetchPrenotazioni();
-  }, [token]);
+  }, []);
 
   const isSameDay = (date1, date2) =>
     date1.getFullYear() === date2.getFullYear() &&

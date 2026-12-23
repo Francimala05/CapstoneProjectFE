@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isProprietario } from "../utils/auth";
 import { Link } from "react-router-dom";
 import { BsCalendarCheck, BsJournalText, BsTelephone } from "react-icons/bs";
 
@@ -8,7 +9,7 @@ import { BsCalendarCheck, BsJournalText, BsTelephone } from "react-icons/bs";
  */
 function BarraFluttuante() {
   const [visibile, setVisibile] = useState(false);
-  const proprietario = localStorage.getItem("ruolo") === "PROPRIETARIO";
+  const proprietario = isProprietario();
 
   useEffect(() => {
     const onScroll = () => setVisibile(window.scrollY > 300);

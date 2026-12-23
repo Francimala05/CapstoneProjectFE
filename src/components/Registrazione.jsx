@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Form, Button, Container, Alert } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import "../assets/styles/Login.css";
+import { salvaSessione } from "../utils/auth";
 
 function Register() {
   const [nome, setNome] = useState("");
@@ -90,11 +91,14 @@ function Register() {
             console.log(`ID utente: ${parsedData.idUtente}`);
             console.log(`Messaggio: ${parsedData.message}`);
 
-            localStorage.setItem("authToken", parsedData.token);
-            console.log("Token ricevuto:", parsedData.token);
-            localStorage.setItem("username", parsedData.username);
-            localStorage.setItem("idUtente", parsedData.idUtente);
-            localStorage.setItem("userData", JSON.stringify(parsedData));
+            // Nuovo utente = cliente: pulisce la sessione precedente
+            // (anche un eventuale ruolo PROPRIETARIO stantio) e salva
+            // il ruolo dal token. Atterra in home, mai nel gestionale.
+            salvaSessione({
+              token: parsedData.token,
+              username: parsedData.username,
+              idUtente: parsedData.idUtente,
+            });
 
             setSuccessMessage("Registrazione completata con successo!");
 

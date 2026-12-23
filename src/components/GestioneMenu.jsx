@@ -11,6 +11,7 @@ import {
   ToastContainer,
 } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
+import { authHeaders, controllaRispostaProprietario } from "../utils/auth";
 
 
 // V 1.3.2: riga a due zone come il menù pubblico
@@ -185,14 +186,12 @@ function GestioneMenu() {
           )}&formato=${encodeURIComponent(formato)}`,
           {
             method: "PUT",
+            headers: authHeaders(),
             body: formData,
           }
         );
 
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(errorText || "Errore durante aggiornamento pizza");
-        }
+        await controllaRispostaProprietario(response);
       }
 
       showAlert("Pizza aggiornata con successo!");
@@ -221,12 +220,12 @@ function GestioneMenu() {
         `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti/${editingFrittoId}`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(editingFrittoData),
         }
       );
 
-      if (!response.ok) throw new Error(await response.text());
+      await controllaRispostaProprietario(response);
 
       const updated = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/fritti`).then(
         (r) => r.json()
@@ -259,12 +258,12 @@ function GestioneMenu() {
         `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks/${editingBibitaId}`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(editingBibitaData),
         }
       );
 
-      if (!response.ok) throw new Error(await response.text());
+      await controllaRispostaProprietario(response);
 
       const updated = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/drinks`).then(
         (r) => r.json()
@@ -323,11 +322,12 @@ function GestioneMenu() {
           `${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi?name=${dto.name}&formato=${formato}`,
           {
             method: "PUT",
+            headers: authHeaders(),
             body: formData,
           }
         );
 
-        if (!res.ok) throw new Error(await res.text());
+        await controllaRispostaProprietario(res);
       }
 
       const data = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/panuozzi`).then((r) =>
@@ -357,15 +357,15 @@ function GestioneMenu() {
           const dto = { name: nuovo.name.trim(), formato: formati[i], price: parseFloat(prezzi[i]), toppings: nuovo.toppings.split(",").map(t => t.trim()).filter(Boolean) };
           const fd = new FormData();
           fd.append(nuovo.categoria, JSON.stringify(dto));
-          res = await fetch(`${base}/api/${nuovo.categoria === "pizza" ? "pizzas" : "panuozzi"}`, { method: "POST", body: fd });
-          if (!res.ok) throw new Error(await res.text());
+          res = await fetch(`${base}/api/${nuovo.categoria === "pizza" ? "pizzas" : "panuozzi"}`, { method: "POST", headers: authHeaders(), body: fd });
+          await controllaRispostaProprietario(res);
         }
       } else if (nuovo.categoria === "fritto") {
-        res = await fetch(`${base}/api/fritti`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovo.name.trim(), price: parseFloat(nuovo.price) }) });
+        res = await fetch(`${base}/api/fritti`, { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ name: nuovo.name.trim(), price: parseFloat(nuovo.price) }) });
       } else {
-        res = await fetch(`${base}/api/drinks`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovo.name.trim(), formato: nuovo.formato, price: parseFloat(nuovo.price) }) });
+        res = await fetch(`${base}/api/drinks`, { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ name: nuovo.name.trim(), formato: nuovo.formato, price: parseFloat(nuovo.price) }) });
       }
-      if (!res.ok) throw new Error(await res.text());
+      await controllaRispostaProprietario(res);
       showAlert("Prodotto aggiunto!");
       setNuovo({ categoria: nuovo.categoria, name: "", formato: "", price: "", price2: "", toppings: "" });
       const [pz, pn, fr, bb] = await Promise.all([
