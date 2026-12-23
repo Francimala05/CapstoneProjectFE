@@ -4,7 +4,7 @@ import { Spinner } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
 
 const prezzo = (v) => `€${Number(v).toFixed(2)}`;
-const CACHE_KEY = "pizzapazza-menu-cache-v1";
+const CACHE_KEY = "pizzapazza-menu-cache-v2";
 
 function raggruppa(items) {
   return Object.values(
@@ -28,7 +28,20 @@ function raggruppaBibite(items) {
     gruppi.get(item.name).varianti.push({ formato: item.formato || "", price: item.price });
   });
   gruppi.forEach((g) => g.varianti.sort((a, b) => Number(a.price) - Number(b.price)));
-  return [...gruppi.values()];
+  // Ordine richiesto: prima acqua, poi gassate, poi birre, poi vini
+  // (a parità di categoria resta l'ordine di arrivo dal backend).
+  const categoria = (nome) => {
+    const n = nome.toLowerCase();
+    if (n.includes("acqua")) return 0;
+    if (n.includes("vino")) return 3;
+    if (n.includes("tuborg") || n.includes("spina")) return 2.5; // Tuborg ultima birra
+    if (n.includes("birra")) return 2;
+    return 1; // gassate e altre bibite
+  };
+  return [...gruppi.values()]
+    .map((g, i) => [categoria(g.name), i, g])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map(([, , g]) => g);
 }
 
 function Prezzi({ prezzi }) {
