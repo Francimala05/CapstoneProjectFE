@@ -199,3 +199,29 @@
   justify-content: space-between;
 
 }
+/* Pizze e panuozzi: stessa lista di fritti/bibite, tre colonne 33/33/33 */
+.fritti-menu .prodotto-row {
+  display: flex;
+  align-items: center;
+  padding: 15px 10px;
+  border-bottom: 1px solid #ddd;
+  font-size: 1.2rem;
+}
+.fritti-menu .prodotto-row:last-child { border-bottom: none; }
+.prodotto-row > .col-4 { width: 33.333%; flex: 0 0 33.333%; }
+.prodotto-nome { text-align: left; }
+.prodotto-ingredienti {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #555;
+  overflow-wrap: break-word;
+}
+.prodotto-prezzi { text-align: right; font-weight: bold; }
+.prodotto-prezzo { display: inline-block; white-space: nowrap; }
+.prodotto-prezzo:not(:last-child) { margin-right: 10px; }
+@media (max-width: 576px) {
+  .fritti-menu .prodotto-row { font-size: 1rem; padding: 12px 4px; }
+  .prodotto-ingredienti { font-size: 0.85rem; }
+  .prodotto-prezzo { font-size: 0.9rem; }
+  .prodotto-prezzo:not(:last-child) { margin-right: 6px; }
+}

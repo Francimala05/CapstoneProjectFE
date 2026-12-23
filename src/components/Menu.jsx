@@ -19,17 +19,16 @@ function raggruppa(items) {
 
 function RigaProdotto({ nome, ingredienti, prezzi }) {
   return (
-    <Row className="fritto-row align-items-center">
-      <Col xs={12} md={7} className="text-start">
+    <Row className="prodotto-row align-items-center">
+      <Col xs={4} className="prodotto-nome">
         <strong>{nome}</strong>
-        {ingredienti && ingredienti.length > 0 && (
-          <div style={{ fontSize: "0.9em", opacity: 0.85 }}>{ingredienti.join(", ")}</div>
-        )}
       </Col>
-      <Col xs={12} md={5} className="fritto-price text-md-end">
-        {prezzi.map(([formato, valore], i) => (
-          <span key={formato}>
-            {i > 0 && " · "}
+      <Col xs={4} className="prodotto-ingredienti">
+        {ingredienti && ingredienti.length > 0 ? ingredienti.join(", ") : ""}
+      </Col>
+      <Col xs={4} className="prodotto-prezzi">
+        {prezzi.map(([formato, valore]) => (
+          <span key={formato} className="prodotto-prezzo">
             {formato}: {prezzo(valore)}
           </span>
         ))}
