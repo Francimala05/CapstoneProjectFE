@@ -334,7 +334,7 @@ function Prenota() {
                 value={formData.preferenze}
                 onChange={handleChange}
                 rows={2}
-                placeholder="Es. tavolo vicino alla finestra, seggiolone..."
+                placeholder=""
               />
             </Form.Group>
 
