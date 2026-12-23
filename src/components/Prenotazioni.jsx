@@ -79,9 +79,22 @@ function Prenotazioni() {
                 <h4>{p.orario}</h4>
 
                 <p>
-                  <strong>Cliente:</strong> {p.utente?.cognome || "N/A"}{" "}
-                  {p.utente?.nome || ""}
+                  <strong>Cliente:</strong>{" "}
+                  {p.nome ||
+                    [p.utente?.cognome, p.utente?.nome]
+                      .filter(Boolean)
+                      .join(" ") ||
+                    "N/A"}
                 </p>
+
+                {(p.telefono || p.utente?.telefono) && (
+                  <p>
+                    <strong>Telefono:</strong>{" "}
+                    <a href={`tel:${p.telefono || p.utente.telefono}`}>
+                      {p.telefono || p.utente.telefono}
+                    </a>
+                  </p>
+                )}
 
                 <p>
                   <strong>Numero persone:</strong> {p.numeroPersone}

@@ -14,6 +14,7 @@ import BackToTop from "./components/BackToTop";
 import Prenotazioni from "./components/Prenotazioni";
 import GestioneMenu from "./components/GestioneMenu";
 import ProtectedRoute from "./components/ProtectedRoute";
+import BarraFluttuante from "./components/BarraFluttuante";
 
 function App() {
   const location = useLocation();
@@ -56,6 +57,7 @@ function App() {
         />
       </Routes>
       <BackToTop />
+      {showNavBar && <BarraFluttuante />}
       {showFooter && <Footer />}
     </>
   );
