@@ -1,93 +1,92 @@
+.navbar {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+}
 
+.navbar-pizzapazza {
+  /* esce dal padding di #root, a tutta larghezza, sticky in alto */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -2rem;
+  transition: box-shadow 0.3s ease;
+}
+.navbar-pizzapazza.navbar-scrolled {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-prenota-mobile {
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.navbar-prenota-mobile:hover,
+.navbar-prenota-mobile:active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.navbar .nav-link {
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.navbar .nav-link:hover {
+  color: #c0392b;
+  transform: translateY(-1px);
+}
 
 .navbar .dropdown-menu {
   padding: 0;
   margin: 0;
-  border-left: none !important;
-  border-right: none !important;
+  border: none;
+  background-color: transparent;
   left: 50%;
   transform: translateX(-50%);
   position: absolute;
-  
-}
-
-.navbar {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 600;
 }
 
 .navbar .dropdown-item {
-  padding: 0.25rem 1rem; 
+  padding: 0.25rem 1rem;
 }
 
 .custom-logout-button {
   border-radius: 30px;
-  padding: 10px 20px; 
-  cursor: pointer; 
-  transition: box-shadow 0.3s ease; 
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease;
   font-weight: bolder;
   text-align: center;
   border: 4px solid transparent;
-
 }
-
 .custom-logout-button:hover {
-  background-color: #c82333; 
-  border-color: #c82333; 
-  box-shadow: 4px 6px 4px 2px rgba(220, 53, 69, 0.6); 
-  cursor: pointer; 
-  
-}
-
-.navbar .dropdown-menu {
-  border: none;
-  background-color: transparent;
+  background-color: #c82333;
+  border-color: #c82333;
+  box-shadow: 4px 6px 4px 2px rgba(220, 53, 69, 0.6);
+  cursor: pointer;
 }
 
 .custom-profile-button {
   border-radius: 30px;
   padding: 10px 20px;
-  background-color: #28a745; 
-font-weight: bolder;
+  background-color: #28a745;
+  font-weight: bolder;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
   border: 4px solid transparent;
-
 }
-
 .custom-profile-button:hover {
   border-color: #218838;
-  background-color: #218838; 
+  background-color: #218838;
   box-shadow: 4px 6px 4px 2px rgba(40, 167, 69, 0.6);
   cursor: pointer;
 }
 
-
-
-@media (max-width: 500px) {
-
-  .navbar {
-    display: block;
-    position: fixed !important; 
-    width: 88% !important;      
-    z-index: 9999 !important; 
-    top:0 !important;
-    background-color: #ffc107 !important;
-    padding: 10px !important;
+@media (max-width: 991.98px) {
+  .custom-navbar-brand img {
+    height: 64px !important;
   }
-
-  .navbar > .container{
-    display: flex;
-    flex-wrap: inherit;
-    align-items: center;
-    justify-content: center;
-}
-.navbar-toggler{
-  margin-top: 15px;
-}
-
-.navbar.hidden {
-  display: none !important;
-}
+  .navbar .navbar-collapse {
+    text-align: center;
+    padding-bottom: 0.75rem;
+  }
 }

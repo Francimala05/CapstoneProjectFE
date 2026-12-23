@@ -1,153 +1,108 @@
-.container-sudinoi {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  
-  h1 {
-    display: flex;
-    font-family: "Caveat";
-    font-weight: 500;
-    justify-content: center;
-    font-size: 70px;
-    margin-top: 20px;
-  }
-  
-  
-  .container-sudinoi .text {
-    width: 50%;
-  }
-  
-  .container-sudinoi .image {
-    width: 40%;
-  }
-  
-  .container-sudinoi .image-content {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-  }
-  
-  .container-sudinoi p {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 20px;
-    padding-top: 10px;
-    padding-bottom: 20px;
-  }
-  
-  .container-sudinoi p {
-    text-align: left;
-  }
-  
-  .container-sudinoi .text-right p {
-    text-align: right;
-  }
-  
-  .container-sudinoi:first-of-type .image {
-    width: 49%;
-    margin-left: 20px;
-  }
-  
-  .container-sudinoi .animated-image {
-    width: 100%;
-    max-width: 500px;
-    height: auto;
-    opacity: 0;
-    animation: fadeIn 2s ease-in-out forwards;
-  }
-  
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  
-  .container-sudinoi:first-of-type .animated-image {
-    animation: fadeInFromRight 2s ease-in-out forwards;
-  }
-  
-  @keyframes fadeInFromRight {
-    0% {
-      opacity: 0;
-      transform: translateX(50px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-  
-  .container-sudinoi.reverse .animated-image {
-    animation: fadeInFromLeft 2s ease-in-out forwards;
-  }
-  
-  @keyframes fadeInFromLeft {
-    0% {
-      opacity: 0;
-      transform: translateX(-50px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-  
-
-  @media (max-width: 1200px) {
-    .container-sudinoi {
-      flex-direction: column;
-      align-items: center; 
-    }
-  
-    .container-sudinoi .image {
-      width: 90%; 
-      margin-bottom: 20px; 
-    }
-  
-    .container-sudinoi .text {
-      width: 90%; 
-      text-align: center; 
-      margin-bottom: 20px; 
-    }
-  
-    .container-sudinoi p {
-      text-align: center;
-    }
-  
-    .container-sudinoi.reverse {
-      flex-direction: column-reverse; 
-    }
-  
-    .container-sudinoi.reverse .text {
-      text-align: center; 
-    }
-  
-    .container-sudinoi.reverse .image {
-      margin-top: 20px; 
-    }
-  
-    h1 {
-      font-size: 60px; 
-    }
-  }
-  
-  @media (max-width: 850px) {
-    .container-sudinoi:first-of-type .image {
-        width: 100%; 
-        margin-bottom: 30px;
-    }
+.sudinoi h1 {
+  display: flex;
+  font-family: "Caveat", cursive;
+  font-weight: 500;
+  justify-content: center;
+  font-size: clamp(3rem, 8vw, 4.4rem);
+  margin-top: 20px;
 }
 
-@media (max-width: 576px) {
-    .container-sudinoi p {
-        font-size: 17px;  
-    }
+/* Timeline verticale con punti a scorrimento */
+.timeline {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  text-align: left;
 }
-@media (max-width: 467px) {
-    .container-sudinoi p {
-        font-size: 14px;  
-    }
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 19px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffc107, #c0392b);
+  opacity: 0.55;
+}
+
+.tappa {
+  position: relative;
+  padding: 0 0 3rem 64px;
+}
+.tappa:last-child {
+  padding-bottom: 0.5rem;
+}
+.tappa-punto {
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1b1e20;
+  border: 4px solid rgba(255, 193, 7, 0.4);
+  transition: background-color 0.5s ease, border-color 0.5s ease,
+    box-shadow 0.5s ease, transform 0.5s ease;
+}
+.tappa.visibile .tappa-punto {
+  background: #ffc107;
+  border-color: #fff8e7;
+  box-shadow: 0 0 0 6px rgba(255, 193, 7, 0.25),
+    0 0 18px rgba(255, 193, 7, 0.65);
+  transform: scale(1.12);
+}
+
+.tappa-contenuto {
+  background: #24282b;
+  border: 1px solid rgba(255, 248, 231, 0.12);
+  border-radius: 18px;
+  padding: 1.6rem 1.8rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.tappa-anno {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c0392b;
+  margin-bottom: 0.3rem;
+}
+.tappa-titolo {
+  font-family: "Caveat", cursive;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  color: #ffc107;
+  margin-bottom: 1rem;
+}
+.tappa-immagine {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin-bottom: 1.1rem;
+}
+.tappa-testo {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: #fff8e7;
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .tappa {
+    padding-left: 52px;
+  }
+  .timeline::before {
+    left: 15px;
+  }
+  .tappa-punto {
+    left: 3px;
+  }
+  .tappa-contenuto {
+    padding: 1.25rem 1.15rem;
+  }
+  .tappa-testo {
+    font-size: 0.98rem;
+  }
 }

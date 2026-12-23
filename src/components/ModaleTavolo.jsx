@@ -6,19 +6,22 @@ import DatePicker, { registerLocale } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import it from "date-fns/locale/it";
 import jwt_decode from "jwt-decode";
-import { useNavigate } from "react-router-dom";
 import { Alert } from "react-bootstrap";
 
 registerLocale("it", it);
 
+const FORM_VUOTO = {
+  nome: "",
+  telefono: "",
+  giorno: "",
+  orario: "",
+  numeroPersone: "",
+  preferenze: "",
+};
+
 function PrenotaTavolo({ show, handleClose }) {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    giorno: "",
-    orario: "",
-    numeroPersone: "",
-    preferenze: "",
-  });
+  const [formData, setFormData] = useState(FORM_VUOTO);
+  const [invioInCorso, setInvioInCorso] = useState(false);
 
   const [alertMessage, setAlertMessage] = useState("");
   const [alertVariant, setAlertVariant] = useState("");
@@ -41,7 +44,6 @@ function PrenotaTavolo({ show, handleClose }) {
   const getUsernameFromToken = () => {
     const token = localStorage.getItem("authToken");
     if (!token) {
-      console.log("Token non trovato, assicurati di essere loggato.");
       return null;
     }
 
@@ -64,24 +66,14 @@ function PrenotaTavolo({ show, handleClose }) {
   const handlePrenotazione = (e) => {
     e.preventDefault();
     const authToken = localStorage.getItem("authToken");
+    const { nome, telefono, giorno, orario, numeroPersone, preferenze } =
+      formData;
 
-    if (!authToken) {
-      setAlertMessage("Per prenotare è necessario il Login!");
-      setAlertVariant("warning");
-      setTimeout(() => {
-        navigate("/login");
-      }, 1000);
-      return;
-    }
-
-    const username = getUsernameFromToken();
-    if (!username) {
-      setAlertMessage("Errore: Username non trovato.");
+    if (!nome.trim() || !telefono.trim()) {
+      setAlertMessage("Inserisci nome e telefono per prenotare.");
       setAlertVariant("danger");
       return;
     }
-
-    const { giorno, orario, numeroPersone, preferenze } = formData;
 
     const dataPrenotazione = new Date(giorno);
     if (isNaN(dataPrenotazione)) {
@@ -104,20 +96,31 @@ function PrenotaTavolo({ show, handleClose }) {
     }
 
     const dataPrenotazioneDTO = {
-      username: username,
+      nome: nome.trim(),
+      telefono: telefono.trim(),
       data: formatDateLocal(dataPrenotazione),
       orario: orario,
       numeroPersone: parseInt(numeroPersone, 10),
       altrePreferenze: preferenze || "",
     };
+    // Se loggato, collega la prenotazione all'account; ospite altrimenti
+    const username = authToken ? getUsernameFromToken() : null;
+    if (username) {
+      dataPrenotazioneDTO.username = username;
+    }
 
+    const headers = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    setInvioInCorso(true);
     fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${authToken}`,
-      },
+      headers,
       body: JSON.stringify(dataPrenotazioneDTO),
     })
       .then((response) => response.text())
@@ -131,12 +134,7 @@ function PrenotaTavolo({ show, handleClose }) {
 
           setTimeout(() => {
             setAlertMessage("");
-            setFormData({
-              giorno: "",
-              orario: "",
-              numeroPersone: "",
-              preferenze: "",
-            });
+            setFormData(FORM_VUOTO);
             handleClose();
           }, 1000);
         } else if (text === "Disponibilità dei posti esaurita.") {
@@ -148,12 +146,7 @@ function PrenotaTavolo({ show, handleClose }) {
             if (data.success) {
               setAlertMessage("Prenotazione completata con successo!");
               setAlertVariant("success");
-              setFormData({
-                giorno: "",
-                orario: "",
-                numeroPersone: "",
-                preferenze: "",
-              });
+              setFormData(FORM_VUOTO);
               handleClose();
             } else {
               setAlertMessage(data.message || "Errore nella prenotazione");
@@ -169,7 +162,8 @@ function PrenotaTavolo({ show, handleClose }) {
       .catch((error) => {
         setAlertMessage(`Errore durante la prenotazione: ${error.message}`);
         setAlertVariant("danger");
-      });
+      })
+      .finally(() => setInvioInCorso(false));
   };
 
   return (
@@ -183,6 +177,32 @@ function PrenotaTavolo({ show, handleClose }) {
         <Modal.Body>
           <Form onSubmit={handlePrenotazione}>
             <div className="text-center w-100">
+              <Form.Group className="mb-3 text-start" controlId="formNome">
+                <Form.Label>Nome</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="nome"
+                  value={formData.nome}
+                  onChange={handleChange}
+                  placeholder="Il tuo nome"
+                  autoComplete="name"
+                  required
+                />
+              </Form.Group>
+
+              <Form.Group className="mb-3 text-start" controlId="formTelefono">
+                <Form.Label>Telefono</Form.Label>
+                <Form.Control
+                  type="tel"
+                  name="telefono"
+                  value={formData.telefono}
+                  onChange={handleChange}
+                  placeholder="Es. 333 1234567"
+                  autoComplete="tel"
+                  required
+                />
+              </Form.Group>
+
               <Form.Group className="mb-3" controlId="formGiorno">
                 <DatePicker
                   selected={formData.giorno}
@@ -241,8 +261,8 @@ function PrenotaTavolo({ show, handleClose }) {
               <Button variant="secondary" onClick={handleClose}>
                 Chiudi
               </Button>
-              <Button variant="primary" type="submit">
-                Prenota
+              <Button variant="warning" type="submit" disabled={invioInCorso}>
+                {invioInCorso ? "Prenotazione in corso..." : "Prenota"}
               </Button>
             </Modal.Footer>
           </Form>

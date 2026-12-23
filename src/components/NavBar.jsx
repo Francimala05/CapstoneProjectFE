@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
@@ -15,6 +15,24 @@ function NavBar() {
   const ruolo = localStorage.getItem("ruolo");
   const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Home e barra fluttuante aprono la modale con questo evento
+  useEffect(() => {
+    const apri = () => {
+      setExpanded(false);
+      setShowModal(true);
+    };
+    window.addEventListener("apri-prenotazione", apri);
+    return () => window.removeEventListener("apri-prenotazione", apri);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleShow = () => setShowModal(true);
   const handleClose = () => setShowModal(false);
@@ -29,7 +47,8 @@ function NavBar() {
     <>
       <Navbar
         expand="lg"
-        className={`bg-warning ${showModal ? "hidden" : ""}`}
+        sticky="top"
+        className={`bg-warning navbar-pizzapazza ${scrolled ? "navbar-scrolled" : ""} ${showModal ? "hidden" : ""}`}
         expanded={expanded}
       >
         <Container>
@@ -38,6 +57,17 @@ function NavBar() {
               <img src={logo} alt="Logo" style={{ height: "90px" }} />
             </Link>
           </Navbar.Brand>
+
+          <Button
+            variant="dark"
+            className="d-lg-none ms-auto me-2 navbar-prenota-mobile"
+            onClick={() => {
+              setExpanded(false);
+              handleShow();
+            }}
+          >
+            Prenota
+          </Button>
 
           <Navbar.Toggle
             aria-controls="responsive-navbar-nav"
@@ -112,8 +142,9 @@ function NavBar() {
               )}
             </Nav>
 
+            {isLoggedIn && (
             <Nav className="ms-auto mt-auto mx-2 me-lg-5">
-              {isLoggedIn ? (
+              {(
                 <NavDropdown
                   title={<PersonCircle size={25} />}
                   id="nav-dropdown-profile"
@@ -135,16 +166,9 @@ function NavBar() {
                     Logout
                   </NavDropdown.Item>
                 </NavDropdown>
-              ) : (
-                <Nav.Link
-                  as={Link}
-                  to="/login"
-                  onClick={() => setExpanded(false)}
-                >
-                  Accedi
-                </Nav.Link>
               )}
             </Nav>
+            )}
           </Navbar.Collapse>
         </Container>
       </Navbar>
