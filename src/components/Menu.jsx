@@ -29,8 +29,22 @@ function RigaProdotto({ nome, ingredienti, prezzi }) {
       <Col xs={4} className="prodotto-prezzi">
         {prezzi.map(([formato, valore]) => (
           <span key={formato} className="prodotto-prezzo">
-            {formato}: {prezzo(valore)}
+            {valore != null ? prezzo(valore) : ""}
           </span>
+        ))}
+      </Col>
+    </Row>
+  );
+}
+
+function IntestazionePrezzi({ formati }) {
+  return (
+    <Row className="prodotto-row prodotto-intestazione align-items-center">
+      <Col xs={4}></Col>
+      <Col xs={4}></Col>
+      <Col xs={4} className="prodotto-prezzi">
+        {formati.map((formato) => (
+          <span key={formato} className="prodotto-prezzo">{formato}</span>
         ))}
       </Col>
     </Row>
@@ -81,12 +95,13 @@ function Menu() {
       </h5>
       {visibili.pizze && (
         <div className="fritti-menu">
+          <IntestazionePrezzi formati={["Singola", "650g"]} />
           {raggruppa(pizzas).map((pizza) => (
             <RigaProdotto
               key={pizza.name}
               nome={pizza.name}
               ingredienti={pizza.toppings}
-              prezzi={ordina(pizza.formati, ordinePizza)}
+              prezzi={["Singola", "650g"].map((f) => [f, pizza.formati[f]])}
             />
           ))}
         </div>
@@ -97,12 +112,13 @@ function Menu() {
       </h5>
       {visibili.panuozzi && (
         <div className="fritti-menu">
+          <IntestazionePrezzi formati={["Intero", "Mezzo"]} />
           {raggruppa(panuozzi).map((panuozzo) => (
             <RigaProdotto
               key={panuozzo.name}
               nome={panuozzo.name}
               ingredienti={panuozzo.toppings}
-              prezzi={ordina(panuozzo.formati, ordinePanuozzo)}
+              prezzi={["Intero", "Mezzo"].map((f) => [f, panuozzo.formati[f]])}
             />
           ))}
         </div>

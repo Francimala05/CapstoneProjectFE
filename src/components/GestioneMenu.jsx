@@ -422,6 +422,14 @@ function GestioneMenu() {
 
       {sectionsVisible.pizza && (
         <div className="fritti-menu">
+          <Row className="prodotto-row prodotto-intestazione align-items-center">
+            <Col xs={4}></Col>
+            <Col xs={4}></Col>
+            <Col xs={4} className="prodotto-prezzi">
+              <span className="prodotto-prezzo">Singola</span>
+              <span className="prodotto-prezzo">650g</span>
+            </Col>
+          </Row>
           {pizzasGrouped.map(([key, pizza]) =>
             editingPizzaKey === key ? (
               <div key={key} className="prodotto-row">
@@ -452,16 +460,11 @@ function GestioneMenu() {
                 </Col>
                 <Col xs={4} className="prodotto-ingredienti">{(pizza.toppings || []).join(", ")}</Col>
                 <Col xs={4} className="prodotto-prezzi">
-                  {Object.entries(pizza.formati)
-                    .sort(([a], [b]) => {
-                      const order = { Singola: 0, "650g": 1 };
-                      return (order[a] ?? 99) - (order[b] ?? 99);
-                    })
-                    .map(([formato, prezzo]) => (
-                      <span key={formato} className="prodotto-prezzo">
-                        {formato}: €{Number(prezzo).toFixed(2)}
-                      </span>
-                    ))}
+                  {["Singola", "650g"].map((formato) => (
+                    <span key={formato} className="prodotto-prezzo">
+                      {pizza.formati[formato] != null ? `€${Number(pizza.formati[formato]).toFixed(2)}` : ""}
+                    </span>
+                  ))}
                 </Col>
               </Row>
             )
@@ -480,6 +483,14 @@ function GestioneMenu() {
 
       {sectionsVisible.panuozzo && (
         <div className="fritti-menu">
+          <Row className="prodotto-row prodotto-intestazione align-items-center">
+            <Col xs={4}></Col>
+            <Col xs={4}></Col>
+            <Col xs={4} className="prodotto-prezzi">
+              <span className="prodotto-prezzo">Intero</span>
+              <span className="prodotto-prezzo">Mezzo</span>
+            </Col>
+          </Row>
           {Object.entries(
             panuozzi.reduce((acc, item) => {
               if (!acc[item.name]) {
@@ -518,12 +529,11 @@ function GestioneMenu() {
                 </Col>
                 <Col xs={4} className="prodotto-ingredienti">{(value.toppings || []).join(", ")}</Col>
                 <Col xs={4} className="prodotto-prezzi">
-                  {value.formati["Intero"] != null && (
-                    <span className="prodotto-prezzo">Intero: €{Number(value.formati["Intero"]).toFixed(2)}</span>
-                  )}
-                  {value.formati["Mezzo"] != null && (
-                    <span className="prodotto-prezzo">Mezzo: €{Number(value.formati["Mezzo"]).toFixed(2)}</span>
-                  )}
+                  {["Intero", "Mezzo"].map((formato) => (
+                    <span key={formato} className="prodotto-prezzo">
+                      {value.formati[formato] != null ? `€${Number(value.formati[formato]).toFixed(2)}` : ""}
+                    </span>
+                  ))}
                 </Col>
               </Row>
             )
