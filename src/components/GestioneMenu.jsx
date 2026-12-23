@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "../assets/styles/Menu.css";
 import {
-  Card,
   Row,
   Col,
   Spinner,
@@ -422,102 +421,51 @@ function GestioneMenu() {
       </h5>
 
       {sectionsVisible.pizza && (
-        <div className="pizza-menu">
-          {pizzasGrouped.map(([key, pizza]) => (
-            <Card key={key} className="pizza-card mb-3">
-              <Card.Body>
-                <Card.Title className="d-flex align-items-center justify-content-between pizza-title">
-                  <span>{pizza.name}</span>
-                  {editingPizzaKey === key ? (
-                    <>
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={savePizza}
-                        className="me-2"
-                      >
-                        Salva
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setEditingPizzaKey(null)}
-                      >
-                        Annulla
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline-warning"
-                      onClick={() => startEditPizza(key, pizza)}
-                    >
-                      Modifica
-                    </Button>
-                  )}
-                </Card.Title>
-
-                {editingPizzaKey === key ? (
-                  <>
-                    <Form.Group className="mb-2">
-                      <Form.Label>Ingredienti</Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="toppings"
-                        value={editingPizzaData.toppings}
-                        onChange={handleEditChange}
-                      />
+        <div className="fritti-menu">
+          {pizzasGrouped.map(([key, pizza]) =>
+            editingPizzaKey === key ? (
+              <div key={key} className="prodotto-row">
+                <Col xs={12}>
+                  <strong>{pizza.name}</strong>
+                  <Form.Group className="mb-2 mt-2">
+                    <Form.Label>Ingredienti</Form.Label>
+                    <Form.Control type="text" name="toppings" value={editingPizzaData.toppings} onChange={handleEditChange} />
+                  </Form.Group>
+                  <Form.Label>Formati e Prezzi</Form.Label>
+                  {Object.entries(editingPizzaData.formati).map(([formato, prezzo]) => (
+                    <Form.Group key={formato} className="mb-2 d-flex align-items-center">
+                      <Form.Label style={{ minWidth: 70 }}>{formato}:</Form.Label>
+                      <Form.Control type="number" step="0.01" name={"formato-" + formato} value={prezzo} onChange={handleEditChange} style={{ maxWidth: 120 }} />
                     </Form.Group>
-
-                    <Form.Label>Formati e Prezzi</Form.Label>
-                    {Object.entries(editingPizzaData.formati).map(
-                      ([formato, prezzo]) => (
-                        <Form.Group
-                          key={formato}
-                          className="mb-2 d-flex align-items-center"
-                        >
-                          <Form.Label style={{ minWidth: 70 }}>
-                            {formato}:
-                          </Form.Label>
-                          <Form.Control
-                            type="number"
-                            step="0.01"
-                            name={"formato-" + formato}
-                            value={prezzo}
-                            onChange={handleEditChange}
-                            style={{ maxWidth: 120 }}
-                          />
-                        </Form.Group>
-                      )
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Card.Text className="pizza-ingredients">
-                      <strong>Ingredienti: </strong>
-                      {pizza.toppings.join(", ")}
-                    </Card.Text>
-                    <Row>
-                      {Object.entries(pizza.formati)
-                        .sort(([a], [b]) => {
-                          const order = { Singola: 0, "650g": 1 };
-                          return (order[a] ?? 99) - (order[b] ?? 99);
-                        })
-                        .map(([formato, prezzo]) => (
-                          <Col
-                            key={formato}
-                            className="pizza-price"
-                            style={{ marginBottom: 10 }}
-                          >
-                            <strong>{formato}:</strong> €{Number(prezzo).toFixed(2)}
-                          </Col>
-                        ))}
-                    </Row>
-                  </>
-                )}
-              </Card.Body>
-            </Card>
-          ))}
+                  ))}
+                  <Button variant="success" size="sm" onClick={savePizza} className="me-2">Salva</Button>
+                  <Button variant="secondary" size="sm" onClick={() => setEditingPizzaKey(null)}>Annulla</Button>
+                </Col>
+              </div>
+            ) : (
+              <Row key={key} className="prodotto-row align-items-center">
+                <Col xs={4} className="prodotto-nome">
+                  <strong>{pizza.name}</strong>
+                  <div>
+                    <Button size="sm" variant="outline-warning" onClick={() => startEditPizza(key, pizza)}>Modifica</Button>
+                  </div>
+                </Col>
+                <Col xs={4} className="prodotto-ingredienti">{(pizza.toppings || []).join(", ")}</Col>
+                <Col xs={4} className="prodotto-prezzi">
+                  {Object.entries(pizza.formati)
+                    .sort(([a], [b]) => {
+                      const order = { Singola: 0, "650g": 1 };
+                      return (order[a] ?? 99) - (order[b] ?? 99);
+                    })
+                    .map(([formato, prezzo]) => (
+                      <span key={formato} className="prodotto-prezzo">
+                        {formato}: €{Number(prezzo).toFixed(2)}
+                      </span>
+                    ))}
+                </Col>
+              </Row>
+            )
+          )}
         </div>
       )}
 
@@ -531,111 +479,55 @@ function GestioneMenu() {
       </h5>
 
       {sectionsVisible.panuozzo && (
-        <div className="panuozzo-menu">
+        <div className="fritti-menu">
           {Object.entries(
             panuozzi.reduce((acc, item) => {
               if (!acc[item.name]) {
-                acc[item.name] = {
-                  name: item.name,
-                  imageUrl: item.imageUrl,
-                  toppings: item.toppings,
-                  formati: {},
-                };
+                acc[item.name] = { name: item.name, toppings: item.toppings, formati: {} };
               }
               acc[item.name].formati[item.formato] = item.price;
               return acc;
             }, {})
-          ).map(([key, value]) => (
-            <Card key={key} className="panuozzo-card">
-              <Card.Body>
-                <Card.Title className="d-flex align-items-center justify-content-between">
-                  <span>{value.name}</span>
-                  {editingPanuozzoKey === key ? (
-                    <>
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={savePanuozzo}
-                        className="me-2"
-                      >
-                        Salva
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setEditingPanuozzoKey(null)}
-                      >
-                        Annulla
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline-warning"
-                      onClick={() => startEditPanuozzo(key, value)}
-                    >
-                      Modifica
-                    </Button>
-                  )}
-                </Card.Title>
-
-                {editingPanuozzoKey === key ? (
-                  <>
-                    <Form.Group className="mb-2">
-                      <Form.Label>Ingredienti</Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="toppings"
-                        value={editingPanuozzoData.toppings}
-                        onChange={handleEditPanuozzoChange}
-                      />
+          ).map(([key, value]) =>
+            editingPanuozzoKey === key ? (
+              <div key={key} className="prodotto-row">
+                <Col xs={12}>
+                  <strong>{value.name}</strong>
+                  <Form.Group className="mb-2 mt-2">
+                    <Form.Label>Ingredienti</Form.Label>
+                    <Form.Control type="text" name="toppings" value={editingPanuozzoData.toppings} onChange={handleEditPanuozzoChange} />
+                  </Form.Group>
+                  <Form.Label>Formati e Prezzi</Form.Label>
+                  {Object.entries(editingPanuozzoData.formati).map(([formato, prezzo]) => (
+                    <Form.Group key={formato} className="mb-2 d-flex align-items-center">
+                      <Form.Label style={{ minWidth: 80 }}>{formato}:</Form.Label>
+                      <Form.Control type="number" step="0.01" name={"formato-" + formato} value={prezzo} onChange={handleEditPanuozzoChange} style={{ maxWidth: 120 }} />
                     </Form.Group>
-
-                    <Form.Label>Formati e Prezzi</Form.Label>
-                    {Object.entries(editingPanuozzoData.formati).map(
-                      ([formato, prezzo]) => (
-                        <Form.Group
-                          key={formato}
-                          className="mb-2 d-flex align-items-center"
-                        >
-                          <Form.Label style={{ minWidth: 80 }}>
-                            {formato}:
-                          </Form.Label>
-                          <Form.Control
-                            type="number"
-                            step="0.01"
-                            name={"formato-" + formato}
-                            value={prezzo}
-                            onChange={handleEditPanuozzoChange}
-                            style={{ maxWidth: 120 }}
-                          />
-                        </Form.Group>
-                      )
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Card.Text className="panuozzo-ingredients">
-                      <strong>Ingredienti: </strong>
-                      {value.toppings.join(", ")}
-                    </Card.Text>
-                    <Row>
-                      {value.formati["Intero"] != null && (
-                        <Col className="panuozzo-price" style={{ marginBottom: 10 }}>
-                          <strong>Intero:</strong> €{Number(value.formati["Intero"]).toFixed(2)}
-                        </Col>
-                      )}
-                      {value.formati["Mezzo"] != null && (
-                        <Col className="panuozzo-price" style={{ marginBottom: 10 }}>
-                          <strong>Mezzo:</strong> €{Number(value.formati["Mezzo"]).toFixed(2)}
-                        </Col>
-                      )}
-                    </Row>
-                  </>
-                )}
-              </Card.Body>
-            </Card>
-          ))}
+                  ))}
+                  <Button variant="success" size="sm" onClick={savePanuozzo} className="me-2">Salva</Button>
+                  <Button variant="secondary" size="sm" onClick={() => setEditingPanuozzoKey(null)}>Annulla</Button>
+                </Col>
+              </div>
+            ) : (
+              <Row key={key} className="prodotto-row align-items-center">
+                <Col xs={4} className="prodotto-nome">
+                  <strong>{value.name}</strong>
+                  <div>
+                    <Button size="sm" variant="outline-warning" onClick={() => startEditPanuozzo(key, value)}>Modifica</Button>
+                  </div>
+                </Col>
+                <Col xs={4} className="prodotto-ingredienti">{(value.toppings || []).join(", ")}</Col>
+                <Col xs={4} className="prodotto-prezzi">
+                  {value.formati["Intero"] != null && (
+                    <span className="prodotto-prezzo">Intero: €{Number(value.formati["Intero"]).toFixed(2)}</span>
+                  )}
+                  {value.formati["Mezzo"] != null && (
+                    <span className="prodotto-prezzo">Mezzo: €{Number(value.formati["Mezzo"]).toFixed(2)}</span>
+                  )}
+                </Col>
+              </Row>
+            )
+          )}
         </div>
       )}
 
