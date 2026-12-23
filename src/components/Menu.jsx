@@ -164,7 +164,7 @@ function Menu() {
       <header className="menu-banner">
         <div className="menu-banner-testo">
           <h1 className="menu-banner-titolo">Il nostro Menù</h1>
-          <p className="menu-banner-nota">Fatte a mano, ogni sera.</p>
+          <p className="menu-banner-nota">Dai grandi classici alle rivisitazioni</p>
         </div>
       </header>
 
