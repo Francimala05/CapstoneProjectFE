@@ -146,3 +146,61 @@
     max-width: 340px;
   }
 }
+
+/* Foto hero come <img>: mobile sfondo a tutto schermo, desktop a destra */
+.hero-foto-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.hero-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+@media (min-width: 992px) {
+  .hero {
+    background: linear-gradient(115deg, #1b1e20 55%, #2a2e30 78%, rgba(255, 193, 7, 0.28) 130%);
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 3rem clamp(2rem, 6vw, 6rem);
+  }
+  .hero-overlay {
+    display: none;
+  }
+  .hero-contenuto {
+    order: 1;
+    text-align: left;
+    max-width: 620px;
+    padding: 0;
+  }
+  .hero-cta {
+    justify-content: flex-start;
+  }
+  .hero-foto-wrap {
+    position: relative;
+    inset: auto;
+    order: 2;
+    flex: 0 0 auto;
+    width: min(560px, 42vw);
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - 190px);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55),
+      0 0 0 3px rgba(255, 193, 7, 0.35);
+  }
+  .hero-foto {
+    animation: heroZoomLento 18s ease-in-out infinite alternate;
+  }
+}
+@keyframes heroZoomLento {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}

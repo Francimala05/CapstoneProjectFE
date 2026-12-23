@@ -6,7 +6,8 @@ import it from "date-fns/locale/it";
 import jwt_decode from "jwt-decode";
 import { BsCheckCircleFill, BsTelephone } from "react-icons/bs";
 import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
-import { statoApertura } from "../utils/orari";
+import BadgeApertura from "./BadgeApertura";
+import useStatoLocale from "../hooks/useStatoLocale";
 import "../assets/styles/HomePage.css";
 import "../assets/styles/Prenota.css";
 
@@ -21,31 +22,14 @@ const FORM_VUOTO = {
   preferenze: "",
 };
 
-function BadgeApertura() {
-  const [stato, setStato] = useState(() => statoApertura());
-
-  useEffect(() => {
-    const id = setInterval(() => setStato(statoApertura()), 60 * 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <p
-      className={`badge-apertura ${stato.aperto ? "aperto" : "chiuso"}`}
-      role="status"
-    >
-      <span className="badge-pallino" aria-hidden="true" />
-      {stato.testo}
-    </p>
-  );
-}
-
 function Prenota() {
   const [formData, setFormData] = useState(FORM_VUOTO);
   const [invioInCorso, setInvioInCorso] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertVariant, setAlertVariant] = useState("");
   const [conferma, setConferma] = useState(null);
+  const { chiusoManualmente } = useStatoLocale();
+  const localeChiuso = chiusoManualmente === true;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,6 +75,10 @@ function Prenota() {
 
   const handlePrenotazione = (e) => {
     e.preventDefault();
+    if (localeChiuso) {
+      mostraErrore("Il locale è momentaneamente chiuso, riprova più tardi o chiama 081 975 9774");
+      return;
+    }
     const authToken = localStorage.getItem("authToken");
     const { nome, telefono, giorno, orario, numeroPersone, preferenze } =
       formData;
@@ -323,6 +311,13 @@ function Prenota() {
               />
             </Form.Group>
 
+            {localeChiuso && (
+              <Alert variant="danger" className="mt-3 text-center">
+                Il locale è momentaneamente chiuso, riprova più tardi o chiama{" "}
+                <a href="tel:+390819759774">081 975 9774</a>
+              </Alert>
+            )}
+
             {alertMessage && (
               <Alert variant={alertVariant} className="mt-3 text-center">
                 {alertMessage}
@@ -333,7 +328,7 @@ function Prenota() {
               variant="warning"
               type="submit"
               className="prenota-pulsante"
-              disabled={invioInCorso}
+              disabled={invioInCorso || localeChiuso}
             >
               {invioInCorso ? "Prenotazione in corso..." : "Prenota"}
             </Button>

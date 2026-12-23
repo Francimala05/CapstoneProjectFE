@@ -1,0 +1,179 @@
+/* Gestionale Menù: layout fluido, transizioni, hover */
+.gestione-layout {
+  display: block;
+  text-align: left;
+}
+@media (min-width: 992px) {
+  .gestione-layout {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .gestione-colonna-form {
+    position: sticky;
+    top: 130px;
+  }
+}
+
+.gestione-form-card {
+  background: #24282b;
+  border: 1px solid rgba(255, 193, 7, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  padding: 1.4rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+.gestione-form-card h5 {
+  font-size: 1.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.stato-locale-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  background: #24282b;
+  border: 2px solid rgba(46, 125, 50, 0.65);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  padding: 1.1rem 1.4rem;
+  margin: 0 auto 1.5rem;
+  max-width: 900px;
+  text-align: left;
+  transition: border-color 0.35s ease;
+}
+.stato-locale-card.chiuso {
+  border-color: rgba(192, 57, 43, 0.8);
+}
+.stato-locale-testo {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #fff8e7;
+}
+.stato-locale-testo .pallino {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 0.55rem;
+  background: #2e7d32;
+  box-shadow: 0 0 10px rgba(46, 125, 50, 0.8);
+}
+.stato-locale-card.chiuso .pallino {
+  background: #c0392b;
+  box-shadow: 0 0 10px rgba(192, 57, 43, 0.8);
+}
+.stato-locale-switch .form-check-input {
+  width: 3.2em;
+  height: 1.6em;
+  cursor: pointer;
+}
+.stato-locale-switch .form-check-input:checked {
+  background-color: #c0392b;
+  border-color: #c0392b;
+}
+.stato-locale-messaggio {
+  width: 100%;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.95rem;
+  color: #ffc107;
+}
+
+.gestione-ricerca {
+  max-width: 520px;
+  margin: 0 auto 0.5rem;
+}
+.gestione-ricerca .form-control {
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  font-family: "Montserrat", sans-serif;
+  border: 2px solid rgba(255, 193, 7, 0.5);
+}
+.gestione-ricerca .form-control:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.gestione-menu .menu-toggle {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+.gestione-menu .menu-toggle:hover {
+  transform: translateX(4px);
+}
+.gestione-menu .menu-toggle svg {
+  transition: transform 0.35s ease;
+}
+.gestione-conteggio {
+  font-size: 0.55em;
+  opacity: 0.75;
+  font-weight: 600;
+}
+
+/* Apertura/chiusura morbida delle sezioni */
+.gestione-sezione {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.45s ease, opacity 0.35s ease;
+}
+.gestione-sezione.aperta {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.gestione-sezione-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.gestione-lista .prodotto-row,
+.gestione-lista .fritto-row,
+.gestione-lista .bibita-row {
+  animation: gestioneRigaEntra 0.4s ease both;
+  transition: background-color 0.25s ease;
+  border-radius: 8px;
+}
+@keyframes gestioneRigaEntra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.gestione-lista .prodotto-row:hover,
+.gestione-lista .fritto-row:hover,
+.gestione-lista .bibita-row:hover {
+  background-color: rgba(255, 193, 7, 0.12);
+}
+.gestione-lista .btn-modifica {
+  opacity: 0.55;
+  transition: opacity 0.25s ease, transform 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease;
+}
+.gestione-lista .prodotto-row:hover .btn-modifica,
+.gestione-lista .fritto-row:hover .btn-modifica,
+.gestione-lista .bibita-row:hover .btn-modifica,
+.gestione-lista .btn-modifica:focus-visible {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+@media (hover: none) {
+  .gestione-lista .btn-modifica {
+    opacity: 1;
+  }
+}
+.gestione-vuoto {
+  font-family: "Montserrat", sans-serif;
+  color: #555;
+  padding: 1rem;
+  text-align: center;
+}

@@ -8,6 +8,7 @@ import { BsCalendarCheck, BsJournalText, BsTelephone } from "react-icons/bs";
  */
 function BarraFluttuante() {
   const [visibile, setVisibile] = useState(false);
+  const proprietario = localStorage.getItem("ruolo") === "PROPRIETARIO";
 
   useEffect(() => {
     const onScroll = () => setVisibile(window.scrollY > 300);
@@ -15,6 +16,8 @@ function BarraFluttuante() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  if (proprietario) return null;
 
   return (
     <nav

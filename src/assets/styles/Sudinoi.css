@@ -106,3 +106,57 @@
     font-size: 0.98rem;
   }
 }
+
+/* Linea di progresso che si riempie con lo scroll + punto luminoso */
+.timeline {
+  --progresso: 0;
+}
+.timeline::before {
+  opacity: 0.22;
+}
+.timeline-progresso {
+  position: absolute;
+  top: 0;
+  left: 19px;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffc107, #c0392b);
+  transform-origin: top;
+  transform: scaleY(var(--progresso));
+  pointer-events: none;
+}
+.timeline-punto-mobile {
+  position: absolute;
+  left: 21px;
+  top: calc(var(--progresso) * 100%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff8e7;
+  border: 3px solid #ffc107;
+  box-shadow: 0 0 14px rgba(255, 193, 7, 0.9), 0 0 34px rgba(255, 193, 7, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.tappa.raggiunta .tappa-punto {
+  background: #ffc107;
+  border-color: #fff8e7;
+  box-shadow: 0 0 0 6px rgba(255, 193, 7, 0.25),
+    0 0 18px rgba(255, 193, 7, 0.65);
+  transform: scale(1.12);
+}
+@media (max-width: 575.98px) {
+  .timeline-progresso {
+    left: 15px;
+  }
+  .timeline-punto-mobile {
+    left: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-punto-mobile {
+    display: none;
+  }
+}
