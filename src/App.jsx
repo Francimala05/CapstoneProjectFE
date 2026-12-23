@@ -8,7 +8,6 @@ import Register from "./components/Registrazione";
 import Menu from "./components/Menu";
 import Footer from "./components/Footer";
 import Sudinoi from "./components/Sudinoi";
-import Profilo from "./components/Profilo";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Prenotazioni from "./components/Prenotazioni";
@@ -26,6 +25,19 @@ function App() {
     const base = import.meta.env.VITE_API_URL || "http://localhost:8085";
     fetch(`${base}/api/stato-locale`).catch(() => {});
   }, []);
+
+  // Titolo pagina per route (SEO / schede browser)
+  useEffect(() => {
+    const titoli = {
+      "/": "Pizza Pazza di Malafronte Leandro | Pizzeria e Panuozzo a Gragnano",
+      "/menù": "Menù | Pizza Pazza di Malafronte Leandro - Gragnano",
+      "/prenota": "Prenota un tavolo | Pizza Pazza di Malafronte Leandro",
+      "/sudinoi": "Su di noi | Pizza Pazza di Malafronte Leandro - dal 1968",
+    };
+    document.title =
+      titoli[location.pathname] ||
+      "Pizza Pazza di Malafronte Leandro | Pizzeria e Panuozzo a Gragnano";
+  }, [location.pathname]);
 
   const showNavBar =
     location.pathname !== "/login" &&
@@ -48,14 +60,7 @@ function App() {
         {/*UTENTE*/}
         <Route path="/menù" element={<Menu />} />
         <Route path="/sudinoi" element={<Sudinoi />} />
-        <Route
-          path="/profilo"
-          element={
-            <ProtectedRoute requiredRole="PROPRIETARIO">
-              <Profilo />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/profilo" element={<Navigate to="/" replace />} />
         {/*PROPRIETARIO*/}
         <Route
           path="/prenotazioni"
