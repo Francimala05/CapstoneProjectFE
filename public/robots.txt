@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /proprietario
+Disallow: /prenotazioni
+Disallow: /gestione-menu
+
+Sitemap: https://pizzapazzadimalafronte.vercel.app/sitemap.xml

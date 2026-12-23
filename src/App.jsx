@@ -26,6 +26,19 @@ function App() {
     fetch(`${base}/api/stato-locale`).catch(() => {});
   }, []);
 
+  // Titolo pagina per route (SEO / schede browser)
+  useEffect(() => {
+    const titoli = {
+      "/": "Pizza Pazza di Malafronte Leandro | Pizzeria e Panuozzo a Gragnano",
+      "/menù": "Menù | Pizza Pazza di Malafronte Leandro - Gragnano",
+      "/prenota": "Prenota un tavolo | Pizza Pazza di Malafronte Leandro",
+      "/sudinoi": "Su di noi | Pizza Pazza di Malafronte Leandro - dal 1968",
+    };
+    document.title =
+      titoli[location.pathname] ||
+      "Pizza Pazza di Malafronte Leandro | Pizzeria e Panuozzo a Gragnano";
+  }, [location.pathname]);
+
   const showNavBar =
     location.pathname !== "/login" &&
     location.pathname !== "/register" &&
