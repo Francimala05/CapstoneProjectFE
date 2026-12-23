@@ -51,7 +51,7 @@ const TAPPE = [
       <>
         È stato anche lui ad ideare quello che sarà poi conosciuto nella zona e
         oltre i confini come il Panuozzo, un leggero pezzo di pane cotto nel
-        forno a legna. Prese un pezzo di pane detto "Cafone", lo aprì e
+        forno. Prese un pezzo di pane detto "Cafone", lo aprì e
         all'interno lo farcì con sugna e lardo, ricuocendolo nel forno,
         facendogli prendere un sapore croccante e morbido al tempo stesso.
       </>
@@ -74,9 +74,8 @@ function Sudinoi() {
   useReveal();
   const timelineRef = useRef(null);
 
-  // UNA sola palla che parte dal punto di inizio in cima alla timeline e
-  // scende fluida con lo scroll (lerp con rAF): all'apertura della pagina
-  // parte dall'alto anche se la pagina è già scrollata, poi segue la lettura.
+  // UNA sola palla che resta sulla BASE (punto di inizio in alto) finché
+  // l'utente non scrolla: nessuna discesa automatica all'apertura.
   // Ai punti di intersezione (le tappe) la palla si ingrandisce e si accende
   // diventando tutt'uno col punto, poi torna normale proseguendo.
   useEffect(() => {
@@ -91,8 +90,9 @@ function Sudinoi() {
     let raf = null;
     let corrente = 0; // parte sempre dal punto di inizio, in alto
     let obiettivo = 0;
-    let ingresso = true; // discesa iniziale più lenta, dall'alto alla lettura
+    let scrollato = false; // finché non scrolla, la palla resta sulla base
     const calcolaObiettivo = () => {
+      if (!scrollato) { obiettivo = 0; return; }
       const rect = timeline.getBoundingClientRect();
       const lettura = window.innerHeight * 0.6;
       obiettivo = Math.min(1, Math.max(0, (lettura - rect.top) / rect.height));
@@ -119,26 +119,25 @@ function Sudinoi() {
     };
     const passo = () => {
       raf = null;
-      corrente += (obiettivo - corrente) * (ingresso ? 0.05 : 0.12);
+      corrente += (obiettivo - corrente) * 0.12;
       if (Math.abs(obiettivo - corrente) < 0.0005) {
         corrente = obiettivo;
-        ingresso = false;
       }
       applica();
       if (corrente !== obiettivo) raf = requestAnimationFrame(passo);
     };
     const avvia = () => {
+      scrollato = true;
       calcolaObiettivo();
       if (raf === null) raf = requestAnimationFrame(passo);
     };
-    calcolaObiettivo();
-    applica(); // palla sul punto di inizio, in alto
-    raf = requestAnimationFrame(passo); // poi scende fino alla posizione di lettura
+    applica(); // palla ferma sulla base, in alto, finché non si scrolla
     window.addEventListener("scroll", avvia, { passive: true });
-    window.addEventListener("resize", avvia);
+    const suResize = () => { if (scrollato) avvia(); };
+    window.addEventListener("resize", suResize);
     return () => {
       window.removeEventListener("scroll", avvia);
-      window.removeEventListener("resize", avvia);
+      window.removeEventListener("resize", suResize);
       if (raf !== null) cancelAnimationFrame(raf);
     };
   }, []);

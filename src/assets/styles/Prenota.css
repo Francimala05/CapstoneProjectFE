@@ -190,3 +190,42 @@
     padding: 1.5rem 1.15rem;
   }
 }
+
+/* ===== V 1.3.0: desktop pulito, niente immagine, card centrata ===== */
+@media (min-width: 992px) {
+  .pagina-prenota {
+    background: radial-gradient(1100px 520px at 50% -10%, rgba(255, 193, 7, 0.16), transparent 60%), #1b1e20;
+    padding-bottom: 1rem;
+  }
+  .prenota-hero {
+    background: none;
+    justify-content: center;
+    min-height: 0;
+    padding: 3rem 1.5rem 0.5rem;
+    overflow: visible;
+  }
+  .prenota-foto-wrap,
+  .prenota-hero .hero-overlay {
+    display: none;
+  }
+  .prenota-hero-contenuto {
+    order: initial;
+    text-align: center;
+    padding: 0;
+  }
+  .prenota-titolo { color: #ffc107; text-shadow: none; }
+  .prenota-corpo {
+    max-width: 640px;
+    margin: 1.6rem auto 0;
+    padding: 0 1rem 3.5rem;
+  }
+  .prenota-form,
+  .prenota-conferma {
+    padding: 2.4rem 2.2rem;
+    border-radius: 24px;
+  }
+  .prenota-form .form-control {
+    padding: 0.75rem 0.95rem;
+    border-radius: 12px;
+  }
+}

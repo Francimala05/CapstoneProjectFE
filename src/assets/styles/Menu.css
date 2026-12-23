@@ -367,7 +367,7 @@
   box-sizing: border-box;
   font-family: "Montserrat", sans-serif;
   font-weight: 800;
-  color: #c0392b;
+  color: #1b1e20;
 }
 .pagina-menu .prodotto-prezzo-singolo {
   width: 100%;
@@ -458,5 +458,50 @@
 @media (prefers-reduced-motion: reduce) {
   .menu-card {
     animation: none;
+  }
+}
+
+/* ===== V 1.3.0: prezzi scuri, colonne prezzi fisse anti-sovrapposizione ===== */
+.menu-banner { justify-content: center; text-align: center; }
+.menu-banner-testo { text-align: center; flex: 0 1 auto; }
+.pagina-menu .prodotto-prezzo { color: #1b1e20; }
+.pagina-menu .prodotto-intestazione .prodotto-prezzo { color: #b8860b; }
+.pagina-menu .prodotto-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) auto;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+.pagina-menu .prodotto-row > .col-4 {
+  width: auto;
+  flex: none;
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+  min-width: 0;
+}
+.pagina-menu .prodotto-nome { overflow-wrap: break-word; }
+.pagina-menu .prodotto-prezzi {
+  display: grid;
+  grid-template-columns: repeat(2, 4.5rem);
+  column-gap: 0.6rem;
+  justify-content: end;
+}
+.pagina-menu .prodotto-prezzi.prezzi-1 { grid-template-columns: 4.5rem; }
+.pagina-menu .prodotto-prezzo { width: auto; text-align: right; }
+@media (max-width: 575.98px) {
+  .menu-card { padding: 0.9rem 0.85rem 1.1rem; }
+  .pagina-menu .prodotto-row { column-gap: 0.45rem; font-size: 0.95rem; }
+  .pagina-menu .prodotto-nome { font-size: 0.92rem; }
+  .pagina-menu .prodotto-ingredienti { font-size: 0.8rem; }
+  .pagina-menu .prodotto-prezzi {
+    grid-template-columns: repeat(2, 3.95rem);
+    column-gap: 0.4rem;
+  }
+  .pagina-menu .prodotto-prezzi.prezzi-1 { grid-template-columns: 3.95rem; }
+  .pagina-menu .prodotto-prezzo { font-size: 0.85rem; }
+  .pagina-menu .prodotto-intestazione .prodotto-prezzo {
+    font-size: 0.72rem;
+    letter-spacing: 0;
   }
 }

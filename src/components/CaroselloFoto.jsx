@@ -12,7 +12,7 @@ const FOTO = [
   {
     src: PanuozzoForno,
     alt: "Panuozzo appena sfornato davanti al forno acceso",
-    didascalia: "Il panuozzo, dal forno a legna",
+    didascalia: "Il panuozzo",
   },
   {
     src: PizzaMargherita,
@@ -26,7 +26,7 @@ const FOTO = [
   },
   {
     src: Carosello1,
-    alt: "Pizza appena uscita dal forno a legna",
+    alt: "Pizza appena sfornata",
     didascalia: "Dal nostro forno",
   },
   {
@@ -94,9 +94,6 @@ function CaroselloFoto() {
   return (
     <section className="carosello-sezione reveal" aria-label="Foto dal nostro forno">
       <h2 className="carosello-titolo">Dal nostro forno</h2>
-      <p className="carosello-sottotitolo">
-        Pizze e panuozzi appena sfornati, a Gragnano
-      </p>
 
       <div
         className="carosello"
