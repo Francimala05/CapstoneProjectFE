@@ -12,6 +12,7 @@ function Prenotazioni() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [messaggio, setMessaggio] = useState(null);
   const [eliminandoId, setEliminandoId] = useState(null);
+  const [confermaId, setConfermaId] = useState(null);
   const navigate = useNavigate();
 
 
@@ -66,11 +67,7 @@ function Prenotazioni() {
     "N/A";
 
   const eliminaPrenotazione = async (p) => {
-    const dataFormattata = new Date(p.data).toLocaleDateString("it-IT");
-    const conferma = window.confirm(
-      `Eliminare la prenotazione di ${nomeCliente(p)} del ${dataFormattata} alle ${p.orario}?`
-    );
-    if (!conferma) return;
+    setConfermaId(null);
 
     setMessaggio(null);
     setEliminandoId(p.idPrenotazione);
@@ -172,28 +169,80 @@ function Prenotazioni() {
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => eliminaPrenotazione(p)}
-                  disabled={eliminandoId === p.idPrenotazione}
-                  style={{
-                    background: "transparent",
-                    color: "#e57373",
-                    border: "1px solid #e57373",
-                    borderRadius: "999px",
-                    padding: "0.35rem 1.1rem",
-                    fontWeight: 600,
-                    cursor:
-                      eliminandoId === p.idPrenotazione
-                        ? "wait"
-                        : "pointer",
-                    opacity: eliminandoId === p.idPrenotazione ? 0.6 : 1,
-                  }}
-                >
-                  {eliminandoId === p.idPrenotazione
-                    ? "Eliminazione..."
-                    : "Elimina"}
-                </button>
+                {confermaId === p.idPrenotazione ? (
+                  <div
+                    style={{
+                      position: "relative",
+                      zIndex: 5,
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "0.6rem",
+                    }}
+                  >
+                    <span style={{ fontWeight: 600 }}>
+                      Confermi eliminazione?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => eliminaPrenotazione(p)}
+                      disabled={eliminandoId === p.idPrenotazione}
+                      style={{
+                        position: "relative",
+                        zIndex: 6,
+                        background: "#c0392b",
+                        color: "#fff8e7",
+                        border: "1px solid #c0392b",
+                        borderRadius: "999px",
+                        padding: "0.4rem 1.1rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {eliminandoId === p.idPrenotazione
+                        ? "Eliminazione..."
+                        : "Sì, elimina"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfermaId(null)}
+                      style={{
+                        position: "relative",
+                        zIndex: 6,
+                        background: "transparent",
+                        color: "#fff8e7",
+                        border: "1px solid rgba(255, 248, 231, 0.6)",
+                        borderRadius: "999px",
+                        padding: "0.4rem 1.1rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Annulla
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMessaggio(null);
+                      setConfermaId(p.idPrenotazione);
+                    }}
+                    style={{
+                      position: "relative",
+                      zIndex: 5,
+                      background: "transparent",
+                      color: "#e57373",
+                      border: "1px solid #e57373",
+                      borderRadius: "999px",
+                      padding: "0.35rem 1.1rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Elimina
+                  </button>
+                )}
 
                 <hr className="order-separator" />
               </div>

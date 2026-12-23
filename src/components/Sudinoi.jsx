@@ -7,15 +7,13 @@ import CaroselloFoto from "./CaroselloFoto";
 import FotoFamily from "../assets/images/FotoFamily.jpg";
 import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
 import Archivio1 from "../assets/images/Archivio1.jpg";
-import Archivio2 from "../assets/images/Archivio2.jpg";
 import Archivio3 from "../assets/images/Archivio3.jpg";
 
 const FOTO_ARCHIVI = [
-  { src: FotoFamily, alt: "Foto di famiglia Malafronte" },
-  { src: PanuozzoSpeciale, alt: "Panuozzo speciale di Pizza Pazza" },
-  { src: Archivio1, alt: "Foto dai nostri archivi" },
-  { src: Archivio2, alt: "Foto dai nostri archivi" },
-  { src: Archivio3, alt: "Foto dai nostri archivi" },
+  { src: FotoFamily, alt: "Foto di famiglia Malafronte", intera: true },
+  { src: PanuozzoSpeciale, alt: "Panuozzo speciale di Pizza Pazza", intera: true },
+  { src: Archivio1, alt: "Foto dai nostri archivi", intera: true },
+  { src: Archivio3, alt: "Foto di gruppo dai nostri archivi", intera: true },
 ];
 
 const TAPPE = [
