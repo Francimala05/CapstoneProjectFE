@@ -138,7 +138,7 @@ function NavBar() {
               </Button>
             )}
 
-            {isLoggedIn && (
+            {isLoggedIn && ruolo === "PROPRIETARIO" && (
             <Nav className="ms-auto mt-auto mx-2 me-lg-5">
               {(
                 <NavDropdown
