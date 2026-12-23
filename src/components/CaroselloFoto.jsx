@@ -115,7 +115,7 @@ function CaroselloFoto({ titolo = "Dal nostro forno", foto = FOTO_HOME }) {
               <img
                 src={f.src}
                 alt={f.alt}
-                className="carosello-foto"
+                className={`carosello-foto${f.intera ? " carosello-foto-intera" : ""}`}
                 loading={i === 0 ? "eager" : "lazy"}
                 draggable="false"
               />

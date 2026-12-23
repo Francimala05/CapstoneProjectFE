@@ -69,6 +69,10 @@
   object-position: center;
   user-select: none;
 }
+.carosello-foto-intera {
+  object-fit: contain;
+  background: #141617;
+}
 .carosello-didascalia {
   position: absolute;
   left: 0;
