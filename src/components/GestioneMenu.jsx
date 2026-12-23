@@ -18,6 +18,8 @@ function GestioneMenu() {
   const [fritti, setFritti] = useState([]);
   const [bibite, setBibite] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [nuovo, setNuovo] = useState({ categoria: "pizza", name: "", formato: "Normale", price: "", toppings: "" });
+  const [adding, setAdding] = useState(false);
 
   const [sectionsVisible, setSectionsVisible] = useState({
     pizza: true,
@@ -306,13 +308,42 @@ function GestioneMenu() {
     }
   };
 
+
+  const aggiungiProdotto = async (e) => {
+    e.preventDefault();
+    if (!nuovo.name.trim() || !nuovo.price) { showAlert("Inserisci nome e prezzo", "danger"); return; }
+    setAdding(true);
+    const base = import.meta.env.VITE_API_URL || "http://localhost:8085";
+    try {
+      let res;
+      if (nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") {
+        const dto = { name: nuovo.name.trim(), formato: nuovo.formato, price: parseFloat(nuovo.price), toppings: nuovo.toppings.split(",").map(t => t.trim()).filter(Boolean) };
+        const fd = new FormData();
+        fd.append(nuovo.categoria, JSON.stringify(dto));
+        res = await fetch(`${base}/api/${nuovo.categoria === "pizza" ? "pizzas" : "panuozzi"}`, { method: "POST", body: fd });
+      } else if (nuovo.categoria === "fritto") {
+        res = await fetch(`${base}/api/fritti`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovo.name.trim(), price: parseFloat(nuovo.price) }) });
+      } else {
+        res = await fetch(`${base}/api/drinks`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovo.name.trim(), formato: nuovo.formato, price: parseFloat(nuovo.price) }) });
+      }
+      if (!res.ok) throw new Error(await res.text());
+      showAlert("Prodotto aggiunto!");
+      setNuovo({ categoria: nuovo.categoria, name: "", formato: "Normale", price: "", toppings: "" });
+      const [pz, pn, fr, bb] = await Promise.all([
+        fetch(`${base}/api/pizzas`).then(r => r.json()),
+        fetch(`${base}/api/panuozzi`).then(r => r.json()),
+        fetch(`${base}/api/fritti`).then(r => r.json()),
+        fetch(`${base}/api/drinks`).then(r => r.json()),
+      ]);
+      setPizzas(pz); setPanuozzi(pn); setFritti(fr); setBibite(bb);
+    } catch (err) { showAlert("Errore: " + err.message, "danger"); }
+    setAdding(false);
+  };
+
   if (loading) {
     return <Spinner animation="border" variant="warning" className="mt-3" />;
   }
 
-  if (pizzas.length === 0 && panuozzi.length === 0) {
-    return <div>Nessuna pizza o panuozzo trovato</div>;
-  }
 
   const pizzasGrouped = Object.entries(
     pizzas.reduce((acc, item) => {
@@ -332,6 +363,25 @@ function GestioneMenu() {
   return (
     <div>
       <h4 className="text-warning menu-title">Gestionale Menù</h4>
+      <Form onSubmit={aggiungiProdotto} className="mb-4 p-3" style={{ maxWidth: 520, margin: "0 auto" }}>
+        <h5 className="text-warning">Aggiungi prodotto</h5>
+        <Form.Select className="mb-2" value={nuovo.categoria} onChange={(e) => setNuovo({ ...nuovo, categoria: e.target.value })}>
+          <option value="pizza">Pizza</option>
+          <option value="panuozzo">Panuozzo</option>
+          <option value="fritto">Fritto</option>
+          <option value="bibita">Bibita</option>
+        </Form.Select>
+        <Form.Control className="mb-2" placeholder="Nome" value={nuovo.name} onChange={(e) => setNuovo({ ...nuovo, name: e.target.value })} />
+        {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo" || nuovo.categoria === "bibita") && (
+          <Form.Control className="mb-2" placeholder="Formato (es. Normale, Metro, 33cl)" value={nuovo.formato} onChange={(e) => setNuovo({ ...nuovo, formato: e.target.value })} />
+        )}
+        {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") && (
+          <Form.Control className="mb-2" placeholder="Ingredienti separati da virgola" value={nuovo.toppings} onChange={(e) => setNuovo({ ...nuovo, toppings: e.target.value })} />
+        )}
+        <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder="Prezzo €" value={nuovo.price} onChange={(e) => setNuovo({ ...nuovo, price: e.target.value })} />
+        <Button variant="success" type="submit" disabled={adding}>{adding ? "Aggiungo..." : "Aggiungi prodotto"}</Button>
+      </Form>
+
 
       <ToastContainer
         className="p-3"

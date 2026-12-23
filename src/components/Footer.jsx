@@ -73,7 +73,7 @@ const Footer = () => {
           </p>
         </div>
         <div className="mb-2 mt-2 copyright">
-          © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.0.2 <br />
+          © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.0.3 <br />
           Designed by Francesco Malafronte
         </div>
       </div>
