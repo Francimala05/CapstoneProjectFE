@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Form } from "react-bootstrap";
 import "../assets/styles/InterruttoreLocale.css";
+import { authHeaders, MESSAGGIO_NON_AUTORIZZATO, isErroreAutorizzazione } from "../utils/auth";
 
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:8085";
 
@@ -32,9 +33,10 @@ function InterruttoreLocale({ id = "interruttore-chiusura-locale" }) {
     try {
       const res = await fetch(`${BASE}/api/stato-locale`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ chiusoManualmente: chiudi }),
       });
+      if (isErroreAutorizzazione(res.status)) throw new Error(MESSAGGIO_NON_AUTORIZZATO);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const d = await res.json().catch(() => ({}));
       setStato({

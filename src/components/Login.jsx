@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Form, Button, Container, Alert } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import "../assets/styles/Login.css";
-import jwt_decode from "jwt-decode";
+import { salvaSessione } from "../utils/auth";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -38,31 +38,13 @@ function Login() {
           const parsedData = JSON.parse(data);
           console.log("Dati ricevuti dal server:", parsedData);
           if (parsedData && parsedData.token) {
-            localStorage.setItem("authToken", parsedData.token);
-            const decodedToken = jwt_decode(parsedData.token);
-            if (decodedToken.roles) {
-              console.log("Ruolo salvato:", localStorage.getItem("ruolo"));
-
-              localStorage.setItem("ruolo", decodedToken.roles);
-            } else {
-              console.warn("Ruolo non trovato nel token");
-            }
-
-            if (parsedData.username) {
-              localStorage.setItem("username", parsedData.username);
-            } else {
-              console.error(
-                "Errore: username non trovato nei dati del server."
-              );
-            }
-            if (parsedData.idUtente) {
-              console.log("Dati ricevuti dal server:", parsedData);
-              localStorage.setItem("idUtente", parsedData.idUtente);
-            } else {
-              console.error(
-                "Errore: idUtente non trovato nei dati del server."
-              );
-            }
+            // Pulisce eventuali dati di una sessione precedente e
+            // ricava il ruolo dal token: utente normale -> home cliente.
+            salvaSessione({
+              token: parsedData.token,
+              username: parsedData.username,
+              idUtente: parsedData.idUtente,
+            });
             setSuccessMessage("Login effettuato con successo!");
             setTimeout(() => {
               navigate("/");

@@ -8,10 +8,11 @@ import { Link } from "react-router-dom";
 import { PersonCircle } from "react-bootstrap-icons";
 import { Button } from "react-bootstrap";
 import "../assets/styles/NavBar.css";
+import { getRuolo } from "../utils/auth";
 
 function NavBar() {
   const isLoggedIn = localStorage.getItem("authToken");
-  const ruolo = localStorage.getItem("ruolo");
+  const ruolo = getRuolo();
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
