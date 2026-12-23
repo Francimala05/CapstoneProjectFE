@@ -18,7 +18,7 @@ function GestioneMenu() {
   const [fritti, setFritti] = useState([]);
   const [bibite, setBibite] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [nuovo, setNuovo] = useState({ categoria: "pizza", name: "", formato: "Normale", price: "", toppings: "" });
+  const [nuovo, setNuovo] = useState({ categoria: "pizza", name: "", formato: "", price: "", price2: "", toppings: "" });
   const [adding, setAdding] = useState(false);
 
   const [sectionsVisible, setSectionsVisible] = useState({
@@ -317,10 +317,16 @@ function GestioneMenu() {
     try {
       let res;
       if (nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") {
-        const dto = { name: nuovo.name.trim(), formato: nuovo.formato, price: parseFloat(nuovo.price), toppings: nuovo.toppings.split(",").map(t => t.trim()).filter(Boolean) };
-        const fd = new FormData();
-        fd.append(nuovo.categoria, JSON.stringify(dto));
-        res = await fetch(`${base}/api/${nuovo.categoria === "pizza" ? "pizzas" : "panuozzi"}`, { method: "POST", body: fd });
+        const formati = nuovo.categoria === "pizza" ? ["Singola", "650g"] : ["Intero", "Mezzo"];
+        const prezzi = [nuovo.price, nuovo.price2];
+        for (let i = 0; i < formati.length; i++) {
+          if (!prezzi[i]) continue;
+          const dto = { name: nuovo.name.trim(), formato: formati[i], price: parseFloat(prezzi[i]), toppings: nuovo.toppings.split(",").map(t => t.trim()).filter(Boolean) };
+          const fd = new FormData();
+          fd.append(nuovo.categoria, JSON.stringify(dto));
+          res = await fetch(`${base}/api/${nuovo.categoria === "pizza" ? "pizzas" : "panuozzi"}`, { method: "POST", body: fd });
+          if (!res.ok) throw new Error(await res.text());
+        }
       } else if (nuovo.categoria === "fritto") {
         res = await fetch(`${base}/api/fritti`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nuovo.name.trim(), price: parseFloat(nuovo.price) }) });
       } else {
@@ -328,7 +334,7 @@ function GestioneMenu() {
       }
       if (!res.ok) throw new Error(await res.text());
       showAlert("Prodotto aggiunto!");
-      setNuovo({ categoria: nuovo.categoria, name: "", formato: "Normale", price: "", toppings: "" });
+      setNuovo({ categoria: nuovo.categoria, name: "", formato: "", price: "", price2: "", toppings: "" });
       const [pz, pn, fr, bb] = await Promise.all([
         fetch(`${base}/api/pizzas`).then(r => r.json()),
         fetch(`${base}/api/panuozzi`).then(r => r.json()),
@@ -372,13 +378,16 @@ function GestioneMenu() {
           <option value="bibita">Bibita</option>
         </Form.Select>
         <Form.Control className="mb-2" placeholder="Nome" value={nuovo.name} onChange={(e) => setNuovo({ ...nuovo, name: e.target.value })} />
-        {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo" || nuovo.categoria === "bibita") && (
-          <Form.Control className="mb-2" placeholder="Formato (es. Normale, Metro, 33cl)" value={nuovo.formato} onChange={(e) => setNuovo({ ...nuovo, formato: e.target.value })} />
+        {nuovo.categoria === "bibita" && (
+          <Form.Control className="mb-2" placeholder="Formato (es. 33cl, 1L)" value={nuovo.formato} onChange={(e) => setNuovo({ ...nuovo, formato: e.target.value })} />
         )}
         {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") && (
           <Form.Control className="mb-2" placeholder="Ingredienti separati da virgola" value={nuovo.toppings} onChange={(e) => setNuovo({ ...nuovo, toppings: e.target.value })} />
         )}
-        <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder="Prezzo €" value={nuovo.price} onChange={(e) => setNuovo({ ...nuovo, price: e.target.value })} />
+        <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder={nuovo.categoria === "pizza" ? "Prezzo Singola €" : nuovo.categoria === "panuozzo" ? "Prezzo Intero €" : "Prezzo €"} value={nuovo.price} onChange={(e) => setNuovo({ ...nuovo, price: e.target.value })} />
+        {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") && (
+          <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder={nuovo.categoria === "pizza" ? "Prezzo 650g €" : "Prezzo Mezzo €"} value={nuovo.price2} onChange={(e) => setNuovo({ ...nuovo, price2: e.target.value })} />
+        )}
         <Button variant="success" type="submit" disabled={adding}>{adding ? "Aggiungo..." : "Aggiungi prodotto"}</Button>
       </Form>
 
