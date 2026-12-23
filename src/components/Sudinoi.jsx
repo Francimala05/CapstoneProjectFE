@@ -74,7 +74,9 @@ function Sudinoi() {
   useReveal();
   const timelineRef = useRef(null);
 
-  // UNA sola palla che scende fluida con lo scroll (lerp con rAF).
+  // UNA sola palla che parte dal punto di inizio in cima alla timeline e
+  // scende fluida con lo scroll (lerp con rAF): all'apertura della pagina
+  // parte dall'alto anche se la pagina è già scrollata, poi segue la lettura.
   // Ai punti di intersezione (le tappe) la palla si ingrandisce e si accende
   // diventando tutt'uno col punto, poi torna normale proseguendo.
   useEffect(() => {
@@ -87,8 +89,9 @@ function Sudinoi() {
       return undefined;
     }
     let raf = null;
-    let corrente = 0;
+    let corrente = 0; // parte sempre dal punto di inizio, in alto
     let obiettivo = 0;
+    let ingresso = true; // discesa iniziale più lenta, dall'alto alla lettura
     const calcolaObiettivo = () => {
       const rect = timeline.getBoundingClientRect();
       const lettura = window.innerHeight * 0.6;
@@ -96,7 +99,10 @@ function Sudinoi() {
     };
     const applica = () => {
       timeline.style.setProperty("--progresso", String(corrente));
-      const puntoY = Math.min(corrente * timeline.offsetHeight, timeline.offsetHeight - 10);
+      // La corsa va dal punto di inizio (18px dall'alto) al fondo della linea.
+      const inizio = 18;
+      const fine = timeline.offsetHeight - 18;
+      const puntoY = inizio + corrente * (fine - inizio);
       timeline.style.setProperty("--punto-y", `${puntoY}px`);
       // Fusione coi punti di intersezione: vicino a una tappa la palla
       // cresce e si accende in modo continuo (0 lontano, 1 sul punto).
@@ -113,8 +119,11 @@ function Sudinoi() {
     };
     const passo = () => {
       raf = null;
-      corrente += (obiettivo - corrente) * 0.12;
-      if (Math.abs(obiettivo - corrente) < 0.0005) corrente = obiettivo;
+      corrente += (obiettivo - corrente) * (ingresso ? 0.05 : 0.12);
+      if (Math.abs(obiettivo - corrente) < 0.0005) {
+        corrente = obiettivo;
+        ingresso = false;
+      }
       applica();
       if (corrente !== obiettivo) raf = requestAnimationFrame(passo);
     };
@@ -123,8 +132,8 @@ function Sudinoi() {
       if (raf === null) raf = requestAnimationFrame(passo);
     };
     calcolaObiettivo();
-    corrente = obiettivo;
-    applica();
+    applica(); // palla sul punto di inizio, in alto
+    raf = requestAnimationFrame(passo); // poi scende fino alla posizione di lettura
     window.addEventListener("scroll", avvia, { passive: true });
     window.addEventListener("resize", avvia);
     return () => {
@@ -139,6 +148,7 @@ function Sudinoi() {
       <h1 className="text-warning mb-5">Su di noi!</h1>
       <div className="timeline" ref={timelineRef}>
         <span className="timeline-progresso" aria-hidden="true" />
+        <span className="timeline-inizio" aria-hidden="true" />
         <span className="timeline-punto-mobile" aria-hidden="true" />
         {TAPPE.map((tappa) => (
           <article key={tappa.anno} className="tappa reveal">
