@@ -23,3 +23,11 @@
 .back-to-top:hover {
   transform: scale(1.1);
 }
+
+/* Mobile: sopra la barra fluttuante, senza coprire il tasto Prenota */
+@media (max-width: 991.98px) {
+  .back-to-top.default-position,
+  .back-to-top.shop-position {
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}

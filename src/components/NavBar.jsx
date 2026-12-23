@@ -8,24 +8,12 @@ import { Link } from "react-router-dom";
 import { PersonCircle } from "react-bootstrap-icons";
 import { Button } from "react-bootstrap";
 import "../assets/styles/NavBar.css";
-import PrenotaTavolo from "./ModaleTavolo";
 
 function NavBar() {
   const isLoggedIn = localStorage.getItem("authToken");
   const ruolo = localStorage.getItem("ruolo");
-  const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
-  // Home e barra fluttuante aprono la modale con questo evento
-  useEffect(() => {
-    const apri = () => {
-      setExpanded(false);
-      setShowModal(true);
-    };
-    window.addEventListener("apri-prenotazione", apri);
-    return () => window.removeEventListener("apri-prenotazione", apri);
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -34,8 +22,6 @@ function NavBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleShow = () => setShowModal(true);
-  const handleClose = () => setShowModal(false);
   const handleLogout = () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("username");
@@ -48,7 +34,7 @@ function NavBar() {
       <Navbar
         expand="lg"
         sticky="top"
-        className={`bg-warning navbar-pizzapazza ${scrolled ? "navbar-scrolled" : ""} ${showModal ? "hidden" : ""}`}
+        className={`bg-warning navbar-pizzapazza ${scrolled ? "navbar-scrolled" : ""}`}
         expanded={expanded}
       >
         <Container>
@@ -60,11 +46,10 @@ function NavBar() {
 
           <Button
             variant="dark"
+            as={Link}
+            to="/prenota"
             className="d-lg-none ms-auto me-2 navbar-prenota-mobile"
-            onClick={() => {
-              setExpanded(false);
-              handleShow();
-            }}
+            onClick={() => setExpanded(false)}
           >
             Prenota
           </Button>
@@ -123,10 +108,9 @@ function NavBar() {
                   </Nav.Link>
                   <Nav.Link
                     className="me-3"
-                    onClick={() => {
-                      handleShow();
-                      setExpanded(false);
-                    }}
+                    as={Link}
+                    to="/prenota"
+                    onClick={() => setExpanded(false)}
                   >
                     Prenota un tavolo
                   </Nav.Link>
@@ -173,7 +157,6 @@ function NavBar() {
         </Container>
       </Navbar>
 
-      <PrenotaTavolo show={showModal} handleClose={handleClose} />
     </>
   );
 }

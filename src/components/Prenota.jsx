@@ -1,0 +1,355 @@
+import React, { useEffect, useState } from "react";
+import { Alert, Button, Form } from "react-bootstrap";
+import DatePicker, { registerLocale } from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import it from "date-fns/locale/it";
+import jwt_decode from "jwt-decode";
+import { BsCheckCircleFill, BsTelephone } from "react-icons/bs";
+import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
+import { statoApertura } from "../utils/orari";
+import "../assets/styles/HomePage.css";
+import "../assets/styles/Prenota.css";
+
+registerLocale("it", it);
+
+const FORM_VUOTO = {
+  nome: "",
+  telefono: "",
+  giorno: "",
+  orario: "",
+  numeroPersone: "",
+  preferenze: "",
+};
+
+function BadgeApertura() {
+  const [stato, setStato] = useState(() => statoApertura());
+
+  useEffect(() => {
+    const id = setInterval(() => setStato(statoApertura()), 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <p
+      className={`badge-apertura ${stato.aperto ? "aperto" : "chiuso"}`}
+      role="status"
+    >
+      <span className="badge-pallino" aria-hidden="true" />
+      {stato.testo}
+    </p>
+  );
+}
+
+function Prenota() {
+  const [formData, setFormData] = useState(FORM_VUOTO);
+  const [invioInCorso, setInvioInCorso] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertVariant, setAlertVariant] = useState("");
+  const [conferma, setConferma] = useState(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
+  };
+
+  const handleDateChange = (date) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      giorno: date,
+    }));
+  };
+
+  const getUsernameFromToken = () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const decodedToken = jwt_decode(token);
+      return decodedToken.username || decodedToken.sub || decodedToken.name;
+    } catch (error) {
+      console.error("Errore nella decodifica del token:", error);
+      return null;
+    }
+  };
+
+  const formatDateLocal = (date) => {
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const mostraErrore = (messaggio) => {
+    setAlertMessage(messaggio);
+    setAlertVariant("danger");
+  };
+
+  const handlePrenotazione = (e) => {
+    e.preventDefault();
+    const authToken = localStorage.getItem("authToken");
+    const { nome, telefono, giorno, orario, numeroPersone, preferenze } =
+      formData;
+
+    if (!nome.trim() || !telefono.trim()) {
+      mostraErrore("Inserisci nome e telefono per prenotare.");
+      return;
+    }
+
+    const dataPrenotazione = new Date(giorno);
+    if (isNaN(dataPrenotazione)) {
+      mostraErrore("La data selezionata non è valida.");
+      return;
+    }
+
+    if (dataPrenotazione.getDay() === 2) {
+      mostraErrore("Il martedì è la giornata di chiusura.");
+      return;
+    }
+
+    const [ore, minuti] = orario.split(":").map(Number);
+    if (ore < 16 || (ore === 23 && minuti > 59)) {
+      mostraErrore("L'orario selezionato non è disponibile.");
+      return;
+    }
+
+    const dataPrenotazioneDTO = {
+      nome: nome.trim(),
+      telefono: telefono.trim(),
+      data: formatDateLocal(dataPrenotazione),
+      orario: orario,
+      numeroPersone: parseInt(numeroPersone, 10),
+      altrePreferenze: preferenze || "",
+    };
+    // Se loggato, collega la prenotazione all'account; ospite altrimenti
+    const username = authToken ? getUsernameFromToken() : null;
+    if (username) {
+      dataPrenotazioneDTO.username = username;
+    }
+
+    const headers = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    setInvioInCorso(true);
+    setAlertMessage("");
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/prenotazioni`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(dataPrenotazioneDTO),
+    })
+      .then((response) => response.text())
+      .then((text) => {
+        if (text === "Prenotazione non disponibile o dati errati.") {
+          mostraErrore("La capienza massima della sala è stata raggiunta");
+        } else if (text === "Prenotazione confermata!") {
+          setConferma({
+            nome: nome.trim(),
+            data: dataPrenotazione.toLocaleDateString("it-IT", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }),
+            orario,
+            numeroPersone,
+          });
+          setFormData(FORM_VUOTO);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (text === "Disponibilità dei posti esaurita.") {
+          mostraErrore("Numero di posti disponibili esauriti.");
+        } else {
+          try {
+            const data = JSON.parse(text);
+            if (data.success) {
+              setConferma({
+                nome: nome.trim(),
+                data: dataPrenotazione.toLocaleDateString("it-IT", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+                orario,
+                numeroPersone,
+              });
+              setFormData(FORM_VUOTO);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+              mostraErrore(data.message || "Errore nella prenotazione");
+            }
+          } catch (error) {
+            console.error("Errore nel parsing JSON:", error);
+            mostraErrore(`Errore durante la prenotazione: ${text}`);
+          }
+        }
+      })
+      .catch((error) => {
+        mostraErrore(`Errore durante la prenotazione: ${error.message}`);
+      })
+      .finally(() => setInvioInCorso(false));
+  };
+
+  return (
+    <div className="pagina-prenota">
+      <section
+        className="prenota-hero"
+        style={{ backgroundImage: `url(${PanuozzoSpeciale})` }}
+      >
+        <div className="hero-overlay" />
+        <div className="prenota-hero-contenuto">
+          <BadgeApertura />
+          <h1 className="prenota-titolo">Prenota un tavolo</h1>
+          <p className="prenota-sottotitolo">
+            Nessun account necessario: nome, telefono e il tavolo è tuo.
+          </p>
+        </div>
+      </section>
+
+      <section className="prenota-corpo">
+        {conferma ? (
+          <div className="prenota-conferma" role="status">
+            <BsCheckCircleFill className="prenota-conferma-icona" />
+            <h2>Prenotazione confermata!</h2>
+            <p>
+              Grazie {conferma.nome}, ti aspettiamo{" "}
+              <strong>{conferma.data}</strong> alle{" "}
+              <strong>{conferma.orario}</strong> per{" "}
+              <strong>{conferma.numeroPersone} persone</strong>.
+            </p>
+            <p className="prenota-conferma-nota">
+              Se devi modificare o annullare, chiamaci al{" "}
+              <a href="tel:+390819759774">081 975 9774</a>.
+            </p>
+            <Button
+              variant="warning"
+              className="prenota-pulsante"
+              onClick={() => setConferma(null)}
+            >
+              Nuova prenotazione
+            </Button>
+          </div>
+        ) : (
+          <Form onSubmit={handlePrenotazione} className="prenota-form">
+            <div className="prenota-campi">
+              <Form.Group controlId="formNome">
+                <Form.Label>Nome</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="nome"
+                  value={formData.nome}
+                  onChange={handleChange}
+                  placeholder="Il tuo nome"
+                  autoComplete="name"
+                  required
+                />
+              </Form.Group>
+
+              <Form.Group controlId="formTelefono">
+                <Form.Label>Telefono</Form.Label>
+                <Form.Control
+                  type="tel"
+                  name="telefono"
+                  value={formData.telefono}
+                  onChange={handleChange}
+                  placeholder="Es. 333 1234567"
+                  autoComplete="tel"
+                  required
+                />
+              </Form.Group>
+            </div>
+
+            <Form.Group className="prenota-giorno" controlId="formGiorno">
+              <Form.Label>Giorno</Form.Label>
+              <DatePicker
+                selected={formData.giorno}
+                onChange={handleDateChange}
+                dateFormat="dd/MM/yyyy"
+                className="form-control custom-datepicker"
+                calendarClassName="custom-calendar"
+                inline
+                locale={it}
+                minDate={new Date()}
+              />
+              <Form.Text className="prenota-nota-chiusura">
+                Martedì giornata di chiusura.
+              </Form.Text>
+            </Form.Group>
+
+            <div className="prenota-campi">
+              <Form.Group controlId="formOrario">
+                <Form.Label>Orario</Form.Label>
+                <Form.Control
+                  type="time"
+                  name="orario"
+                  value={formData.orario}
+                  onChange={handleChange}
+                  min="16:00"
+                  max="23:59"
+                  required
+                />
+              </Form.Group>
+
+              <Form.Group controlId="formNumeroPersone">
+                <Form.Label>Numero di persone</Form.Label>
+                <Form.Control
+                  type="number"
+                  name="numeroPersone"
+                  value={formData.numeroPersone}
+                  onChange={handleChange}
+                  min="1"
+                  required
+                />
+              </Form.Group>
+            </div>
+
+            <Form.Group controlId="formPreferenze">
+              <Form.Label>Hai altre preferenze?</Form.Label>
+              <Form.Control
+                as="textarea"
+                name="preferenze"
+                value={formData.preferenze}
+                onChange={handleChange}
+                rows={2}
+                placeholder="Es. tavolo vicino alla finestra, seggiolone..."
+              />
+            </Form.Group>
+
+            {alertMessage && (
+              <Alert variant={alertVariant} className="mt-3 text-center">
+                {alertMessage}
+              </Alert>
+            )}
+
+            <Button
+              variant="warning"
+              type="submit"
+              className="prenota-pulsante"
+              disabled={invioInCorso}
+            >
+              {invioInCorso ? "Prenotazione in corso..." : "Prenota"}
+            </Button>
+
+            <p className="prenota-chiama">
+              Preferisci parlare con noi?{" "}
+              <a href="tel:+390819759774">
+                <BsTelephone className="me-1" />
+                Chiama 081 975 9774
+              </a>
+            </p>
+          </Form>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default Prenota;
