@@ -4,6 +4,7 @@ import "../assets/styles/HomePage.css";
 import PanuozzoForno from "../assets/images/PanuozzoForno.jpg";
 import { BsTelephone } from "react-icons/bs";
 import InterruttoreLocale from "./InterruttoreLocale";
+import CaroselloFoto from "./CaroselloFoto";
 import BadgeApertura from "./BadgeApertura";
 import useReveal from "../hooks/useReveal";
 
@@ -12,6 +13,7 @@ function HomePage() {
   const proprietario = localStorage.getItem("ruolo") === "PROPRIETARIO";
 
   return (
+    <>
     <section className="hero">
       <div className="hero-foto-wrap" aria-hidden="true">
         <img src={PanuozzoForno} alt="" className="hero-foto" />
@@ -55,6 +57,8 @@ function HomePage() {
         )}
       </div>
     </section>
+    <CaroselloFoto />
+    </>
   );
 }
 
