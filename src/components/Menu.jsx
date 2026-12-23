@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import "../assets/styles/Menu.css";
 import { Row, Col, Spinner } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
+import PizzaMargherita from "../assets/images/PizzaMargherita.jpg";
+import PizzaSpeciale from "../assets/images/PizzaSpeciale.jpg";
+import useReveal from "../hooks/useReveal";
 
 const prezzo = (v) => `€${Number(v).toFixed(2)}`;
 
@@ -51,6 +54,26 @@ function IntestazionePrezzi({ formati }) {
   );
 }
 
+function Sezione({ titolo, aperta, onToggle, children }) {
+  return (
+    <section className="menu-sezione reveal">
+      <button
+        type="button"
+        className="menu-sezione-titolo"
+        onClick={onToggle}
+        aria-expanded={aperta}
+      >
+        <span className="menu-sezione-linea" aria-hidden="true" />
+        <span className="menu-sezione-nome">
+          {titolo} {aperta ? <CaretDownFill /> : <CaretRightFill />}
+        </span>
+        <span className="menu-sezione-linea" aria-hidden="true" />
+      </button>
+      {aperta && <div className="menu-card">{children}</div>}
+    </section>
+  );
+}
+
 function Menu() {
   const [pizzas, setPizzas] = useState([]);
   const [panuozzi, setPanuozzi] = useState([]);
@@ -75,85 +98,101 @@ function Menu() {
     });
   }, []);
 
+  useReveal([loading]);
+
   const toggle = (sezione) => setVisibili((prev) => ({ ...prev, [sezione]: !prev[sezione] }));
 
   if (loading) {
     return <Spinner animation="border" variant="warning" className="mt-3" />;
   }
 
-  const ordinePizza = { Singola: 0, "650g": 1 };
-  const ordinePanuozzo = { Intero: 0, Mezzo: 1 };
-  const ordina = (formati, ordine) =>
-    Object.entries(formati).sort(([a], [b]) => (ordine[a] ?? 99) - (ordine[b] ?? 99));
-
   return (
-    <div>
-      <h4 className="text-warning menu-title">Il nostro Menù!</h4>
-
-      <h5 onClick={() => toggle("pizze")} className="menu-toggle text-warning">
-        Pizze {visibili.pizze ? <CaretDownFill /> : <CaretRightFill />}
-      </h5>
-      {visibili.pizze && (
-        <div className="fritti-menu">
-          <IntestazionePrezzi formati={["Singola", "650g"]} />
-          {raggruppa(pizzas).map((pizza) => (
-            <RigaProdotto
-              key={pizza.name}
-              nome={pizza.name}
-              ingredienti={pizza.toppings}
-              prezzi={["Singola", "650g"].map((f) => [f, pizza.formati[f]])}
-            />
-          ))}
+    <div className="pagina-menu">
+      <header className="menu-banner">
+        <div className="menu-banner-testo">
+          <p className="menu-banner-sopratitolo">Pizza Pazza di Malafronte Leandro</p>
+          <h1 className="menu-banner-titolo">Il nostro Menù</h1>
+          <p className="menu-banner-nota">
+            Pizza e panuozzo dal forno a legna, come una volta a Gragnano.
+          </p>
         </div>
-      )}
-
-      <h5 onClick={() => toggle("panuozzi")} className="menu-toggle text-warning">
-        Panuozzi {visibili.panuozzi ? <CaretDownFill /> : <CaretRightFill />}
-      </h5>
-      {visibili.panuozzi && (
-        <div className="fritti-menu">
-          <IntestazionePrezzi formati={["Intero", "Mezzo"]} />
-          {raggruppa(panuozzi).map((panuozzo) => (
-            <RigaProdotto
-              key={panuozzo.name}
-              nome={panuozzo.name}
-              ingredienti={panuozzo.toppings}
-              prezzi={["Intero", "Mezzo"].map((f) => [f, panuozzo.formati[f]])}
-            />
-          ))}
+        <div className="menu-banner-foto-wrap">
+          <img
+            src={PizzaMargherita}
+            alt="Pizza Margherita appena sfornata"
+            className="menu-banner-foto"
+          />
         </div>
-      )}
+      </header>
 
-      <h5 onClick={() => toggle("fritti")} className="menu-toggle text-warning">
-        Rosticceria {visibili.fritti ? <CaretDownFill /> : <CaretRightFill />}
-      </h5>
-      {visibili.fritti && (
-        <div className="fritti-menu">
-          {fritti.map((fritto) => (
-            <Row key={fritto.id} className="fritto-row">
-              <Col className="text-start">{fritto.name}</Col>
-              <Col className="fritto-price text-end">{prezzo(fritto.price)}</Col>
-            </Row>
-          ))}
-        </div>
-      )}
+      <Sezione titolo="Pizze" aperta={visibili.pizze} onToggle={() => toggle("pizze")}>
+        <IntestazionePrezzi formati={["Singola", "650g"]} />
+        {raggruppa(pizzas).map((pizza) => (
+          <RigaProdotto
+            key={pizza.name}
+            nome={pizza.name}
+            ingredienti={pizza.toppings}
+            prezzi={["Singola", "650g"].map((f) => [f, pizza.formati[f]])}
+          />
+        ))}
+      </Sezione>
 
-      <h5 onClick={() => toggle("bibite")} className="menu-toggle text-warning">
-        Bibite {visibili.bibite ? <CaretDownFill /> : <CaretRightFill />}
-      </h5>
-      {visibili.bibite && (
-        <div className="bibite-menu">
-          {bibite.map((bibita) => (
-            <Row key={bibita.id} className="bibita-row">
-              <Col className="text-start">{bibita.name}</Col>
-              <Col>{bibita.formato}</Col>
-              <Col className="bibita-price text-end">{prezzo(bibita.price)}</Col>
-            </Row>
-          ))}
-        </div>
-      )}
+      <div className="menu-foto-intermezzo reveal">
+        <img
+          src={PizzaSpeciale}
+          alt="Pizza speciale della casa"
+          loading="lazy"
+        />
+        <p>Dal forno a legna, ogni sera.</p>
+      </div>
 
-      <div className="coperto-text">Coperto €1.00</div>
+      <Sezione titolo="Panuozzi" aperta={visibili.panuozzi} onToggle={() => toggle("panuozzi")}>
+        <IntestazionePrezzi formati={["Intero", "Mezzo"]} />
+        {raggruppa(panuozzi).map((panuozzo) => (
+          <RigaProdotto
+            key={panuozzo.name}
+            nome={panuozzo.name}
+            ingredienti={panuozzo.toppings}
+            prezzi={["Intero", "Mezzo"].map((f) => [f, panuozzo.formati[f]])}
+          />
+        ))}
+      </Sezione>
+
+      <Sezione titolo="Rosticceria" aperta={visibili.fritti} onToggle={() => toggle("fritti")}>
+        {fritti.map((fritto) => (
+          <Row key={fritto.id} className="prodotto-row align-items-center">
+            <Col xs={4} className="prodotto-nome">
+              <strong>{fritto.name}</strong>
+            </Col>
+            <Col xs={4} className="prodotto-ingredienti"></Col>
+            <Col xs={4} className="prodotto-prezzi">
+              <span className="prodotto-prezzo prodotto-prezzo-singolo">
+                {prezzo(fritto.price)}
+              </span>
+            </Col>
+          </Row>
+        ))}
+      </Sezione>
+
+      <Sezione titolo="Bibite" aperta={visibili.bibite} onToggle={() => toggle("bibite")}>
+        {bibite.map((bibita) => (
+          <Row key={bibita.id} className="prodotto-row align-items-center">
+            <Col xs={4} className="prodotto-nome">
+              <strong>{bibita.name}</strong>
+            </Col>
+            <Col xs={4} className="prodotto-ingredienti">
+              {bibita.formato}
+            </Col>
+            <Col xs={4} className="prodotto-prezzi">
+              <span className="prodotto-prezzo prodotto-prezzo-singolo">
+                {prezzo(bibita.price)}
+              </span>
+            </Col>
+          </Row>
+        ))}
+      </Sezione>
+
+      <div className="menu-coperto">Coperto €1.00</div>
     </div>
   );
 }

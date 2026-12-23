@@ -10,9 +10,48 @@
   align-items: center;
   justify-content: center;
   min-height: 42svh;
-  background-size: cover;
-  background-position: center;
   overflow: hidden;
+}
+.prenota-foto-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.prenota-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+@media (min-width: 992px) {
+  .prenota-hero {
+    background: linear-gradient(115deg, #1b1e20 55%, #2a2e30 78%, rgba(255, 193, 7, 0.28) 130%);
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.5rem clamp(2rem, 6vw, 6rem);
+    min-height: 0;
+  }
+  .prenota-hero .hero-overlay {
+    display: none;
+  }
+  .prenota-hero-contenuto {
+    order: 1;
+    text-align: left;
+    padding: 0;
+  }
+  .prenota-foto-wrap {
+    position: relative;
+    inset: auto;
+    order: 2;
+    flex: 0 0 auto;
+    width: min(400px, 34vw);
+    aspect-ratio: 4 / 5;
+    max-height: 460px;
+    border-radius: 24px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55),
+      0 0 0 3px rgba(255, 193, 7, 0.35);
+  }
 }
 .prenota-hero-contenuto {
   position: relative;

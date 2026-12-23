@@ -235,3 +235,228 @@
 @media (max-width: 576px) {
   .prodotto-intestazione .prodotto-prezzo { font-size: 0.85rem; }
 }
+
+/* ===== V 1.2.0: nuovo design pagina Menù pubblica (scope .pagina-menu,
+   GestioneMenu non ne risente) ===== */
+.pagina-menu {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 0.5rem 2rem;
+  text-align: left;
+}
+.menu-banner {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 2.2rem 0 1rem;
+}
+.menu-banner-testo {
+  flex: 1;
+  text-align: left;
+}
+.menu-banner-sopratitolo {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: #c0392b;
+  margin-bottom: 0.4rem;
+}
+.menu-banner-titolo {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: clamp(3.2rem, 8vw, 5.2rem);
+  line-height: 1.05;
+  color: #ffc107;
+  margin-bottom: 0.7rem;
+}
+.menu-banner-nota {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.05rem;
+  color: rgba(255, 248, 231, 0.85);
+  margin: 0;
+}
+.menu-banner-foto-wrap {
+  flex: 0 0 auto;
+  width: min(380px, 40vw);
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(255, 193, 7, 0.35);
+}
+.menu-banner-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.menu-sezione {
+  margin-top: 2.4rem;
+}
+.menu-sezione-titolo {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.menu-sezione-linea {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 193, 7, 0.75), transparent);
+}
+.menu-sezione-nome {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5.5vw, 3rem);
+  color: #ffc107;
+  white-space: nowrap;
+}
+.menu-sezione-nome svg {
+  font-size: 1.4rem;
+  vertical-align: middle;
+}
+.menu-card {
+  background: #fff8e7;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  padding: 1.1rem 1.6rem 1.3rem;
+  margin-top: 1.1rem;
+  animation: menuCardEntra 0.45s ease both;
+}
+@keyframes menuCardEntra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pagina-menu .prodotto-row {
+  display: flex;
+  align-items: center;
+  padding: 0.85rem 0.2rem;
+  border-bottom: 2px dotted rgba(27, 30, 32, 0.28);
+  font-size: 1.15rem;
+}
+.pagina-menu .prodotto-row:last-child {
+  border-bottom: none;
+}
+.pagina-menu .prodotto-nome {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  color: #1b1e20;
+  text-align: left;
+}
+.pagina-menu .prodotto-ingredienti {
+  font-style: italic;
+  font-size: 0.98rem;
+  color: #6b6f72;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.pagina-menu .prodotto-prezzi {
+  text-align: right;
+}
+.pagina-menu .prodotto-prezzo {
+  display: inline-block;
+  width: 50%;
+  text-align: right;
+  white-space: nowrap;
+  box-sizing: border-box;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  color: #c0392b;
+}
+.pagina-menu .prodotto-prezzo-singolo {
+  width: 100%;
+}
+.pagina-menu .prodotto-intestazione {
+  border-bottom: 2px solid rgba(255, 193, 7, 0.85);
+  padding-top: 0.2rem;
+  padding-bottom: 0.55rem;
+}
+.pagina-menu .prodotto-intestazione .prodotto-prezzo {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #b8860b;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+}
+.menu-foto-intermezzo {
+  margin-top: 2.4rem;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.menu-foto-intermezzo img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+}
+.menu-foto-intermezzo p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 2.2rem 1.4rem 1rem;
+  font-family: "Caveat", cursive;
+  font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+  font-weight: 700;
+  color: #fff8e7;
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(27, 30, 32, 0.85));
+}
+.menu-coperto {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: right;
+  margin-top: 1.6rem;
+  color: #ffc107;
+}
+@media (max-width: 767.98px) {
+  .menu-banner {
+    flex-direction: column;
+    gap: 1.4rem;
+    text-align: center;
+    padding-top: 1.4rem;
+  }
+  .menu-banner-testo {
+    text-align: center;
+  }
+  .menu-banner-foto-wrap {
+    width: min(420px, 92vw);
+    aspect-ratio: 4 / 3;
+  }
+  .menu-card {
+    padding: 0.9rem 1rem 1.1rem;
+  }
+  .pagina-menu .prodotto-row {
+    font-size: 1rem;
+    padding: 0.7rem 0;
+  }
+  .pagina-menu .prodotto-ingredienti {
+    font-size: 0.86rem;
+  }
+  .pagina-menu .prodotto-prezzo {
+    font-size: 0.92rem;
+  }
+  .pagina-menu .prodotto-intestazione .prodotto-prezzo {
+    font-size: 0.8rem;
+  }
+  .menu-foto-intermezzo img {
+    height: 250px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-card {
+    animation: none;
+  }
+}
