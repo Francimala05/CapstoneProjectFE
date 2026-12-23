@@ -29,6 +29,10 @@ function Prenota() {
   const [alertVariant, setAlertVariant] = useState("");
   const [conferma, setConferma] = useState(null);
   const { chiusoManualmente } = useStatoLocale();
+
+  useEffect(() => {
+    if (conferma) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [conferma]);
   const localeChiuso = chiusoManualmente === true;
 
   const handleChange = (e) => {
@@ -151,7 +155,7 @@ function Prenota() {
             numeroPersone,
           });
           setFormData(FORM_VUOTO);
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, behavior: "instant" });
         } else if (text === "Disponibilità dei posti esaurita.") {
           mostraErrore("Numero di posti disponibili esauriti.");
         } else {
@@ -170,7 +174,7 @@ function Prenota() {
                 numeroPersone,
               });
               setFormData(FORM_VUOTO);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: "instant" });
             } else {
               mostraErrore(data.message || "Errore nella prenotazione");
             }

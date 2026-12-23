@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../assets/styles/HomePage.css";
-import PanuozzoForno from "../assets/images/PanuozzoForno.jpg";
+import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
 import InterruttoreLocale from "./InterruttoreLocale";
 import CaroselloFoto from "./CaroselloFoto";
 import BadgeApertura from "./BadgeApertura";
@@ -15,7 +15,7 @@ function HomePage() {
     <>
     <section className="hero">
       <div className="hero-foto-wrap" aria-hidden="true">
-        <img src={PanuozzoForno} alt="" className="hero-foto" />
+        <img src={PanuozzoSpeciale} alt="" className="hero-foto" />
       </div>
       <div className="hero-overlay" />
       <div className="hero-contenuto">

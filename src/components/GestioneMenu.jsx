@@ -318,7 +318,7 @@ function GestioneMenu() {
     try {
       let res;
       if (nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") {
-        const formati = nuovo.categoria === "pizza" ? ["Singola", "650g"] : ["Intero", "Mezzo"];
+        const formati = nuovo.categoria === "pizza" ? ["Singola", "700g"] : ["Intero", "Mezzo"];
         const prezzi = [nuovo.price, nuovo.price2];
         for (let i = 0; i < formati.length; i++) {
           if (!prezzi[i]) continue;
@@ -408,7 +408,7 @@ function GestioneMenu() {
         )}
         <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder={nuovo.categoria === "pizza" ? "Prezzo Singola €" : nuovo.categoria === "panuozzo" ? "Prezzo Intero €" : "Prezzo €"} value={nuovo.price} onChange={(e) => setNuovo({ ...nuovo, price: e.target.value })} />
         {(nuovo.categoria === "pizza" || nuovo.categoria === "panuozzo") && (
-          <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder={nuovo.categoria === "pizza" ? "Prezzo 650g €" : "Prezzo Mezzo €"} value={nuovo.price2} onChange={(e) => setNuovo({ ...nuovo, price2: e.target.value })} />
+          <Form.Control className="mb-2" type="number" step="0.50" min="0" placeholder={nuovo.categoria === "pizza" ? "Prezzo 700g €" : "Prezzo Mezzo €"} value={nuovo.price2} onChange={(e) => setNuovo({ ...nuovo, price2: e.target.value })} />
         )}
         <Button variant="success" type="submit" disabled={adding}>{adding ? "Aggiungo..." : "Aggiungi prodotto"}</Button>
       </Form>
@@ -460,7 +460,7 @@ function GestioneMenu() {
             <Col xs={4}></Col>
             <Col xs={4} className="prodotto-prezzi">
               <span className="prodotto-prezzo">Singola</span>
-              <span className="prodotto-prezzo">650g</span>
+              <span className="prodotto-prezzo">700g</span>
             </Col>
           </Row>
           {pizzeFiltrate.length === 0 && <p className="gestione-vuoto">Nessuna pizza trovata.</p>}
@@ -476,7 +476,7 @@ function GestioneMenu() {
                   <Form.Label>Formati e Prezzi</Form.Label>
                   {Object.entries(editingPizzaData.formati).map(([formato, prezzo]) => (
                     <Form.Group key={formato} className="mb-2 d-flex align-items-center">
-                      <Form.Label style={{ minWidth: 70 }}>{formato}:</Form.Label>
+                      <Form.Label style={{ minWidth: 70 }}>{formato === "650g" ? "700g" : formato}:</Form.Label>
                       <Form.Control type="number" step="0.01" name={"formato-" + formato} value={prezzo} onChange={handleEditChange} style={{ maxWidth: 120 }} />
                     </Form.Group>
                   ))}
@@ -494,9 +494,9 @@ function GestioneMenu() {
                 </Col>
                 <Col xs={4} className="prodotto-ingredienti">{(pizza.toppings || []).join(", ")}</Col>
                 <Col xs={4} className="prodotto-prezzi">
-                  {["Singola", "650g"].map((formato) => (
+                  {["Singola", "700g"].map((formato) => (
                     <span key={formato} className="prodotto-prezzo">
-                      {pizza.formati[formato] != null ? `€${Number(pizza.formati[formato]).toFixed(2)}` : ""}
+                      {(pizza.formati[formato] ?? (formato === "700g" ? pizza.formati["650g"] : undefined)) != null ? `€${Number(pizza.formati[formato] ?? pizza.formati["650g"]).toFixed(2)}` : "–"}
                     </span>
                   ))}
                 </Col>
@@ -725,7 +725,7 @@ function GestioneMenu() {
 
       </div>
       </div>
-      <div className="coperto-text">Coperto €1.00</div>
+      <div className="coperto-text">Coperto €1.50</div>
     </div>
   );
 }

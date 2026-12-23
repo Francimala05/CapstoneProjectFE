@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import "../assets/styles/Menu.css";
 import { Row, Col, Spinner } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
-import PizzaMargherita from "../assets/images/PizzaMargherita.jpg";
-import PizzaSpeciale from "../assets/images/PizzaSpeciale.jpg";
 import useReveal from "../hooks/useReveal";
 
 const prezzo = (v) => `€${Number(v).toFixed(2)}`;
@@ -14,7 +12,7 @@ function raggruppa(items) {
       if (!acc[item.name]) {
         acc[item.name] = { name: item.name, toppings: item.toppings || [], formati: {} };
       }
-      acc[item.name].formati[item.formato] = item.price;
+      acc[item.name].formati[item.formato === "700g" ? "700g" : item.formato] = item.price;
       return acc;
     }, {})
   );
@@ -29,10 +27,10 @@ function RigaProdotto({ nome, ingredienti, prezzi }) {
       <Col xs={4} className="prodotto-ingredienti">
         {ingredienti && ingredienti.length > 0 ? ingredienti.join(", ") : ""}
       </Col>
-      <Col xs={4} className="prodotto-prezzi">
+      <Col xs={4} className={`prodotto-prezzi prezzi-${prezzi.length}`}>
         {prezzi.map(([formato, valore]) => (
           <span key={formato} className="prodotto-prezzo">
-            {valore != null ? prezzo(valore) : ""}
+            {valore != null && Number(valore) > 0 ? prezzo(valore) : "–"}
           </span>
         ))}
       </Col>
@@ -45,7 +43,7 @@ function IntestazionePrezzi({ formati }) {
     <Row className="prodotto-row prodotto-intestazione align-items-center">
       <Col xs={4}></Col>
       <Col xs={4}></Col>
-      <Col xs={4} className="prodotto-prezzi">
+      <Col xs={4} className={`prodotto-prezzi prezzi-${formati.length}`}>
         {formati.map((formato) => (
           <span key={formato} className="prodotto-prezzo">{formato}</span>
         ))}
@@ -102,6 +100,11 @@ function Menu() {
 
   const toggle = (sezione) => setVisibili((prev) => ({ ...prev, [sezione]: !prev[sezione] }));
 
+  const panuozziGruppi = raggruppa(panuozzi);
+  const formatiPanuozzi = panuozziGruppi.some((p) => Number(p.formati.Mezzo) > 0)
+    ? ["Intero", "Mezzo"]
+    : ["Intero"];
+
   if (loading) {
     return <Spinner animation="border" variant="warning" className="mt-3" />;
   }
@@ -110,50 +113,31 @@ function Menu() {
     <div className="pagina-menu">
       <header className="menu-banner">
         <div className="menu-banner-testo">
-          <p className="menu-banner-sopratitolo">Pizza Pazza di Malafronte Leandro</p>
           <h1 className="menu-banner-titolo">Il nostro Menù</h1>
-          <p className="menu-banner-nota">
-            Pizza e panuozzo dal forno a legna, come una volta a Gragnano.
-          </p>
-        </div>
-        <div className="menu-banner-foto-wrap">
-          <img
-            src={PizzaMargherita}
-            alt="Pizza Margherita appena sfornata"
-            className="menu-banner-foto"
-          />
+          <p className="menu-banner-nota">Fatte a mano, ogni sera.</p>
         </div>
       </header>
 
       <Sezione titolo="Pizze" aperta={visibili.pizze} onToggle={() => toggle("pizze")}>
-        <IntestazionePrezzi formati={["Singola", "650g"]} />
+        <IntestazionePrezzi formati={["Singola", "700g"]} />
         {raggruppa(pizzas).map((pizza) => (
           <RigaProdotto
             key={pizza.name}
             nome={pizza.name}
             ingredienti={pizza.toppings}
-            prezzi={["Singola", "650g"].map((f) => [f, pizza.formati[f]])}
+            prezzi={["Singola", "700g"].map((f) => [f, pizza.formati[f]])}
           />
         ))}
       </Sezione>
 
-      <div className="menu-foto-intermezzo reveal">
-        <img
-          src={PizzaSpeciale}
-          alt="Pizza speciale della casa"
-          loading="lazy"
-        />
-        <p>Dal forno a legna, ogni sera.</p>
-      </div>
-
       <Sezione titolo="Panuozzi" aperta={visibili.panuozzi} onToggle={() => toggle("panuozzi")}>
-        <IntestazionePrezzi formati={["Intero", "Mezzo"]} />
-        {raggruppa(panuozzi).map((panuozzo) => (
+        <IntestazionePrezzi formati={formatiPanuozzi} />
+        {panuozziGruppi.map((panuozzo) => (
           <RigaProdotto
             key={panuozzo.name}
             nome={panuozzo.name}
             ingredienti={panuozzo.toppings}
-            prezzi={["Intero", "Mezzo"].map((f) => [f, panuozzo.formati[f]])}
+            prezzi={formatiPanuozzi.map((f) => [f, panuozzo.formati[f]])}
           />
         ))}
       </Sezione>
@@ -165,7 +149,7 @@ function Menu() {
               <strong>{fritto.name}</strong>
             </Col>
             <Col xs={4} className="prodotto-ingredienti"></Col>
-            <Col xs={4} className="prodotto-prezzi">
+            <Col xs={4} className="prodotto-prezzi prezzi-1">
               <span className="prodotto-prezzo prodotto-prezzo-singolo">
                 {prezzo(fritto.price)}
               </span>
@@ -183,7 +167,7 @@ function Menu() {
             <Col xs={4} className="prodotto-ingredienti">
               {bibita.formato}
             </Col>
-            <Col xs={4} className="prodotto-prezzi">
+            <Col xs={4} className="prodotto-prezzi prezzi-1">
               <span className="prodotto-prezzo prodotto-prezzo-singolo">
                 {prezzo(bibita.price)}
               </span>
@@ -192,7 +176,7 @@ function Menu() {
         ))}
       </Sezione>
 
-      <div className="menu-coperto">Coperto €1.00</div>
+      <div className="menu-coperto">Coperto €1.50</div>
     </div>
   );
 }
