@@ -1,7 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../assets/styles/HomePage.css";
-import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
+import PanuozzoForno from "../assets/images/PanuozzoForno.jpg";
+import { BsTelephone } from "react-icons/bs";
+import InterruttoreLocale from "./InterruttoreLocale";
 import BadgeApertura from "./BadgeApertura";
 import useReveal from "../hooks/useReveal";
 
@@ -12,7 +14,7 @@ function HomePage() {
   return (
     <section className="hero">
       <div className="hero-foto-wrap" aria-hidden="true">
-        <img src={PanuozzoSpeciale} alt="" className="hero-foto" />
+        <img src={PanuozzoForno} alt="" className="hero-foto" />
       </div>
       <div className="hero-overlay" />
       <div className="hero-contenuto">
@@ -39,9 +41,18 @@ function HomePage() {
               <Link to="/prenota" className="btn-cta btn-cta-prenota">
                 Prenota un tavolo
               </Link>
+              <a href="tel:+390819759774" className="btn-cta btn-cta-chiama">
+                <BsTelephone className="me-2" aria-hidden="true" />
+                Chiama ora
+              </a>
             </>
           )}
         </div>
+        {proprietario && (
+          <div className="hero-interruttore">
+            <InterruttoreLocale id="interruttore-chiusura-home" />
+          </div>
+        )}
       </div>
     </section>
   );

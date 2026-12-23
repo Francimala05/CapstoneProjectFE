@@ -11,6 +11,7 @@ import {
   ToastContainer,
 } from "react-bootstrap";
 import { CaretDownFill, CaretRightFill } from "react-bootstrap-icons";
+import InterruttoreLocale from "./InterruttoreLocale";
 
 function GestioneMenu() {
   const [pizzas, setPizzas] = useState([]);
@@ -21,32 +22,6 @@ function GestioneMenu() {
   const [nuovo, setNuovo] = useState({ categoria: "pizza", name: "", formato: "", price: "", price2: "", toppings: "" });
   const [adding, setAdding] = useState(false);
   const [ricerca, setRicerca] = useState("");
-  const [statoLocale, setStatoLocale] = useState({ chiuso: null, invio: false, messaggio: "" });
-
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/stato-locale`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
-      .then((d) => setStatoLocale((prev) => ({ ...prev, chiuso: Boolean(d.chiusoManualmente) })))
-      .catch(() => setStatoLocale((prev) => ({ ...prev, messaggio: "Stato locale non disponibile al momento." })));
-  }, []);
-
-  const cambiaStatoLocale = async (chiudi) => {
-    if (chiudi && !window.confirm("Chiudere il locale? I clienti vedranno \u201cChiuso\u201d e non potranno prenotare online.")) return;
-    setStatoLocale((prev) => ({ ...prev, invio: true, messaggio: "" }));
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8085"}/api/stato-locale`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chiusoManualmente: chiudi }),
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const d = await res.json().catch(() => ({}));
-      setStatoLocale({ chiuso: Boolean(d.chiusoManualmente ?? chiudi), invio: false, messaggio: chiudi ? "Locale chiuso: badge e prenotazioni online bloccati." : "Locale riaperto: badge e prenotazioni online attivi." });
-    } catch (err) {
-      setStatoLocale((prev) => ({ ...prev, invio: false, messaggio: "Errore nel cambio stato: " + err.message }));
-    }
-  };
-
   const [sectionsVisible, setSectionsVisible] = useState({
     pizza: true,
     panuozzo: true,
@@ -412,22 +387,7 @@ function GestioneMenu() {
     <div className="gestione-menu">
       <h4 className="text-warning menu-title">Gestionale Menù</h4>
 
-      <div className={`stato-locale-card ${statoLocale.chiuso ? "chiuso" : ""}`}>
-        <span className="stato-locale-testo">
-          <span className="pallino" aria-hidden="true" />
-          {statoLocale.chiuso === null ? "Stato locale…" : statoLocale.chiuso ? "Locale chiuso" : "Locale aperto"}
-        </span>
-        <Form.Check
-          type="switch"
-          id="interruttore-chiusura-locale"
-          className="stato-locale-switch"
-          label={statoLocale.invio ? "Aggiorno…" : statoLocale.chiuso ? "Riapri il locale" : "Chiudi il locale"}
-          checked={Boolean(statoLocale.chiuso)}
-          disabled={statoLocale.invio || statoLocale.chiuso === null}
-          onChange={(e) => cambiaStatoLocale(e.target.checked)}
-        />
-        {statoLocale.messaggio && <span className="stato-locale-messaggio" role="status">{statoLocale.messaggio}</span>}
-      </div>
+      <InterruttoreLocale />
 
       <div className="gestione-layout">
       <div className="gestione-colonna-form">

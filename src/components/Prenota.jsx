@@ -5,7 +5,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import it from "date-fns/locale/it";
 import jwt_decode from "jwt-decode";
 import { BsCheckCircleFill, BsTelephone } from "react-icons/bs";
-import PanuozzoSpeciale from "../assets/images/PanuozzoSpeciale.jpg";
+import PanuozzoForno from "../assets/images/PanuozzoForno.jpg";
 import BadgeApertura from "./BadgeApertura";
 import useStatoLocale from "../hooks/useStatoLocale";
 import "../assets/styles/HomePage.css";
@@ -188,17 +188,14 @@ function Prenota() {
 
   return (
     <div className="pagina-prenota">
-      <section
-        className="prenota-hero"
-        style={{ backgroundImage: `url(${PanuozzoSpeciale})` }}
-      >
+      <section className="prenota-hero">
+        <div className="prenota-foto-wrap" aria-hidden="true">
+          <img src={PanuozzoForno} alt="" className="prenota-foto" />
+        </div>
         <div className="hero-overlay" />
         <div className="prenota-hero-contenuto">
           <BadgeApertura />
           <h1 className="prenota-titolo">Prenota un tavolo</h1>
-          <p className="prenota-sottotitolo">
-            Nessun account necessario: nome, telefono e il tavolo è tuo.
-          </p>
         </div>
       </section>
 

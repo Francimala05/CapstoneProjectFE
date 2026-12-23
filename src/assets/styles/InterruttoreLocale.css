@@ -1,0 +1,54 @@
+/* Interruttore apertura/chiusura locale (Gestione Menù + homepage proprietario) */
+.stato-locale-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  background: #24282b;
+  border: 2px solid rgba(46, 125, 50, 0.65);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  padding: 1.1rem 1.4rem;
+  margin: 0 auto 1.5rem;
+  max-width: 900px;
+  text-align: left;
+  transition: border-color 0.35s ease;
+}
+.stato-locale-card.chiuso {
+  border-color: rgba(192, 57, 43, 0.8);
+}
+.stato-locale-testo {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #fff8e7;
+}
+.stato-locale-testo .pallino {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 0.55rem;
+  background: #2e7d32;
+  box-shadow: 0 0 10px rgba(46, 125, 50, 0.8);
+}
+.stato-locale-card.chiuso .pallino {
+  background: #c0392b;
+  box-shadow: 0 0 10px rgba(192, 57, 43, 0.8);
+}
+.stato-locale-switch .form-check-input {
+  width: 3.2em;
+  height: 1.6em;
+  cursor: pointer;
+}
+.stato-locale-switch .form-check-input:checked {
+  background-color: #c0392b;
+  border-color: #c0392b;
+}
+.stato-locale-messaggio {
+  width: 100%;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.95rem;
+  color: #ffc107;
+}

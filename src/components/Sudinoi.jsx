@@ -74,38 +74,59 @@ function Sudinoi() {
   useReveal();
   const timelineRef = useRef(null);
 
-  // Linea che si riempie e punto luminoso che scende con lo scroll:
-  // il progresso segue la "posizione di lettura" (60% dell'altezza schermo).
+  // Pallino che parte dalla base e scende fluido con lo scroll (lerp con rAF):
+  // la posizione insegue quella di lettura senza salti, la linea lo segue.
+  // Alla fine una palla grande si accende quando il pallino la raggiunge.
   useEffect(() => {
     const timeline = timelineRef.current;
     if (!timeline) return undefined;
     const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const palla = timeline.querySelector(".timeline-palla-finale");
     if (ridotto) {
       timeline.style.setProperty("--progresso", "1");
       timeline.querySelectorAll(".tappa").forEach((t) => t.classList.add("raggiunta"));
+      if (palla) palla.classList.add("accesa");
       return undefined;
     }
     let raf = null;
-    const aggiorna = () => {
-      raf = null;
+    let corrente = 0;
+    let obiettivo = 0;
+    const calcolaObiettivo = () => {
       const rect = timeline.getBoundingClientRect();
       const lettura = window.innerHeight * 0.6;
-      const progresso = Math.min(1, Math.max(0, (lettura - rect.top) / rect.height));
-      timeline.style.setProperty("--progresso", String(progresso));
-      const puntoY = progresso * rect.height;
+      obiettivo = Math.min(1, Math.max(0, (lettura - rect.top) / rect.height));
+    };
+    const applica = () => {
+      timeline.style.setProperty("--progresso", String(corrente));
+      const puntoY = corrente * timeline.offsetHeight;
+      timeline.style.setProperty("--punto-y", `${puntoY}px`);
       timeline.querySelectorAll(".tappa").forEach((tappa) => {
         tappa.classList.toggle("raggiunta", tappa.offsetTop + 20 <= puntoY);
       });
+      if (palla) {
+        const centroPalla = palla.offsetTop + palla.offsetHeight / 2;
+        palla.classList.toggle("accesa", puntoY >= centroPalla - 30);
+      }
     };
-    const onScroll = () => {
-      if (raf === null) raf = requestAnimationFrame(aggiorna);
+    const passo = () => {
+      raf = null;
+      corrente += (obiettivo - corrente) * 0.12;
+      if (Math.abs(obiettivo - corrente) < 0.0005) corrente = obiettivo;
+      applica();
+      if (corrente !== obiettivo) raf = requestAnimationFrame(passo);
     };
-    aggiorna();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const avvia = () => {
+      calcolaObiettivo();
+      if (raf === null) raf = requestAnimationFrame(passo);
+    };
+    calcolaObiettivo();
+    corrente = obiettivo;
+    applica();
+    window.addEventListener("scroll", avvia, { passive: true });
+    window.addEventListener("resize", avvia);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", avvia);
+      window.removeEventListener("resize", avvia);
       if (raf !== null) cancelAnimationFrame(raf);
     };
   }, []);
@@ -134,6 +155,14 @@ function Sudinoi() {
             </div>
           </article>
         ))}
+        <div className="timeline-fine">
+          <span className="timeline-palla-finale" aria-hidden="true">
+            Oggi
+          </span>
+          <p className="timeline-fine-testo">
+            La storia continua, ogni sera, al forno.
+          </p>
+        </div>
       </div>
     </div>
   );

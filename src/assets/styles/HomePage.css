@@ -204,3 +204,23 @@
     transform: scale(1.07);
   }
 }
+
+.btn-cta-chiama {
+  background: #c0392b;
+  color: #fff8e7;
+  border: 3px solid #c0392b;
+}
+.btn-cta-chiama:hover {
+  background: #a93226;
+  border-color: #a93226;
+  color: #fff8e7;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(192, 57, 43, 0.4);
+}
+.hero-interruttore {
+  margin-top: 2rem;
+  text-align: left;
+}
+.hero-interruttore .stato-locale-card {
+  margin-bottom: 0;
+}
