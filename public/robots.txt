@@ -6,4 +6,4 @@ Disallow: /proprietario
 Disallow: /prenotazioni
 Disallow: /gestione-menu
 
-Sitemap: https://pizzapazzadimalafronte.vercel.app/sitemap.xml
+Sitemap: https://pizzapazzadimalafronteleandro.vercel.app/sitemap.xml
