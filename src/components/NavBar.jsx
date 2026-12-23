@@ -88,14 +88,6 @@ function NavBar() {
                   </Nav.Link>
                   <Nav.Link
                     className="me-3"
-                    as={Link}
-                    to="/profilo"
-                    onClick={() => setExpanded(false)}
-                  >
-                    Il mio profilo
-                  </Nav.Link>
-                  <Nav.Link
-                    className="me-3"
                     as="button"
                     type="button"
                     onClick={() => {

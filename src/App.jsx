@@ -8,7 +8,6 @@ import Register from "./components/Registrazione";
 import Menu from "./components/Menu";
 import Footer from "./components/Footer";
 import Sudinoi from "./components/Sudinoi";
-import Profilo from "./components/Profilo";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Prenotazioni from "./components/Prenotazioni";
@@ -48,14 +47,7 @@ function App() {
         {/*UTENTE*/}
         <Route path="/menù" element={<Menu />} />
         <Route path="/sudinoi" element={<Sudinoi />} />
-        <Route
-          path="/profilo"
-          element={
-            <ProtectedRoute requiredRole="PROPRIETARIO">
-              <Profilo />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/profilo" element={<Navigate to="/" replace />} />
         {/*PROPRIETARIO*/}
         <Route
           path="/prenotazioni"
