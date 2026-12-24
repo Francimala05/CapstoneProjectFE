@@ -262,7 +262,7 @@ function Prenota() {
                   name="nome"
                   value={formData.nome}
                   onChange={handleChange}
-                  placeholder="Il tuo nome"
+                  placeholder=""
                   autoComplete="name"
                   required
                 />
@@ -275,7 +275,7 @@ function Prenota() {
                   name="telefono"
                   value={formData.telefono}
                   onChange={handleChange}
-                  placeholder="Es. 333 1234567"
+                  placeholder=""
                   autoComplete="tel"
                   required
                 />
