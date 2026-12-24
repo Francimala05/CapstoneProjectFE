@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import "./App.css";
 import NavBar from "./components/NavBar";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -82,6 +83,7 @@ function App() {
       <BackToTop />
       {showNavBar && <BarraFluttuante />}
       {showFooter && <Footer />}
+      <Analytics />
     </>
   );
 }
