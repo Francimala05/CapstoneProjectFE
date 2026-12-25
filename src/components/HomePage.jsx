@@ -11,6 +11,8 @@ import { isProprietario } from "../utils/auth";
 function HomePage() {
   useReveal();
   const proprietario = isProprietario();
+  const nomiProprietari = { Francimala05: "Francesco", Leomala: "Leandro", Azzurranap: "Azzurra" };
+  const nomeProprietario = nomiProprietari[localStorage.getItem("username")] || localStorage.getItem("username");
 
   return (
     <>
@@ -21,6 +23,9 @@ function HomePage() {
       <div className="hero-overlay" />
       <div className="hero-contenuto">
         <BadgeApertura />
+        {proprietario && nomeProprietario && (
+          <p className="hero-ciao-proprietario">Ciao, {nomeProprietario}</p>
+        )}
         <h1 className="hero-titolo">
           Dal panuozzo alla pizza, il gusto è sempre una questione di{" "}
           <span>dettagli.</span>
