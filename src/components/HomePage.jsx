@@ -11,7 +11,7 @@ import { isProprietario } from "../utils/auth";
 function HomePage() {
   useReveal();
   const proprietario = isProprietario();
-  const nomiProprietari = { Francimala05: "Francesco", Leomala: "Leandro", Azzurranap: "Azzurra" };
+  const nomiProprietari = { Francimala05: "Francesco", Leomala: "Leandro", Azzurranap: "Ida" };
   const nomeProprietario = nomiProprietari[localStorage.getItem("username")] || localStorage.getItem("username");
 
   return (
