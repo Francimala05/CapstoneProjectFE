@@ -302,27 +302,42 @@ function Prenota() {
             <div className="prenota-campi">
               <Form.Group controlId="formOrario">
                 <Form.Label>Orario</Form.Label>
-                <Form.Control
-                  type="time"
+                <Form.Select
                   name="orario"
                   value={formData.orario}
                   onChange={handleChange}
-                  min="16:00"
-                  max="23:59"
                   required
-                />
+                >
+                  <option value="">Scegli l'orario</option>
+                  {Array.from({ length: 32 }, (_, i) => {
+                    const minutiTotali = 16 * 60 + i * 15;
+                    const ora = String(Math.floor(minutiTotali / 60)).padStart(2, "0");
+                    const minuti = String(minutiTotali % 60).padStart(2, "0");
+                    const valore = `${ora}:${minuti}`;
+                    return (
+                      <option key={valore} value={valore}>
+                        {valore}
+                      </option>
+                    );
+                  })}
+                </Form.Select>
               </Form.Group>
 
               <Form.Group controlId="formNumeroPersone">
                 <Form.Label>Numero di persone</Form.Label>
-                <Form.Control
-                  type="number"
+                <Form.Select
                   name="numeroPersone"
                   value={formData.numeroPersone}
                   onChange={handleChange}
-                  min="1"
                   required
-                />
+                >
+                  <option value="">Scegli</option>
+                  {Array.from({ length: 45 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? "persona" : "persone"}
+                    </option>
+                  ))}
+                </Form.Select>
               </Form.Group>
             </div>
 
