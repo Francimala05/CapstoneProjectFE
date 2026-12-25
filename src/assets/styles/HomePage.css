@@ -212,3 +212,5 @@
 .hero-interruttore .stato-locale-card {
   margin-bottom: 0;
 }
+
+.hero-ciao-proprietario{color:#ffc107;font-weight:700;font-size:1.25rem;margin:.75rem 0 0;text-shadow:0 2px 8px rgba(0,0,0,.6)}
