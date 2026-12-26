@@ -28,6 +28,8 @@ function Prenota() {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertVariant, setAlertVariant] = useState("");
   const [conferma, setConferma] = useState(null);
+  const [miaPrenotazione, setMiaPrenotazione] = useState(() => { try { return JSON.parse(localStorage.getItem("mia-prenotazione")); } catch { return null; } });
+  const [modifica, setModifica] = useState(false);
   const { chiusoManualmente } = useStatoLocale();
 
   useEffect(() => {
@@ -155,7 +157,9 @@ function Prenota() {
       .then((text) => {
         if (text === "Prenotazione non disponibile o dati errati.") {
           mostraErroreEResetta("La capienza massima della sala è stata raggiunta per quel giorno e orario.");
-        } else if (text === "Prenotazione confermata!") {
+        } else if (text.includes("Prenotazione confermata")) {
+          let token = null; try { token = JSON.parse(text).token; } catch {}
+          if (token) { const mia = { token, nome: nome.trim(), telefono: telefono.trim(), data: formatDateLocal(dataPrenotazione), orario, numeroPersone: parseInt(numeroPersone,10), preferenze }; localStorage.setItem("mia-prenotazione", JSON.stringify(mia)); setMiaPrenotazione(mia); }
           setConferma({
             nome: nome.trim(),
             data: dataPrenotazione.toLocaleDateString("it-IT", {
@@ -210,6 +214,21 @@ function Prenota() {
       .finally(() => setInvioInCorso(false));
   };
 
+  const api = import.meta.env.VITE_API_URL || "http://localhost:8085";
+  const eliminaMia = () => {
+    if (!miaPrenotazione) return;
+    fetch(`${api}/api/prenotazioni/gestione/${miaPrenotazione.token}`, { method: "DELETE" })
+      .then(() => { localStorage.removeItem("mia-prenotazione"); setMiaPrenotazione(null); setConferma(null); setModifica(false); mostraErrore("Prenotazione eliminata."); setAlertVariant("success"); })
+      .catch(() => mostraErrore("Eliminazione non riuscita, chiamaci al 081 975 9774."));
+  };
+  const salvaModifica = (e) => {
+    e.preventDefault();
+    const dto = { nome: miaPrenotazione.nome, telefono: miaPrenotazione.telefono, data: miaPrenotazione.data, orario: miaPrenotazione.orario, numeroPersone: parseInt(miaPrenotazione.numeroPersone,10), altrePreferenze: miaPrenotazione.preferenze || "" };
+    fetch(`${api}/api/prenotazioni/gestione/${miaPrenotazione.token}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(dto) })
+      .then(async (r) => { if (!r.ok) throw new Error(); localStorage.setItem("mia-prenotazione", JSON.stringify(miaPrenotazione)); setModifica(false); mostraErrore("Prenotazione modificata!"); setAlertVariant("success"); })
+      .catch(() => mostraErrore("Modifica non disponibile: capienza raggiunta o dati errati."));
+  };
+
   return (
     <div className="pagina-prenota">
       <section className="prenota-hero">
@@ -248,6 +267,30 @@ function Prenota() {
           </div>
         ) : (
           <>
+          {miaPrenotazione && !modifica && (
+            <div className="prenota-conferma" style={{marginBottom:"1.5rem"}}>
+              <h2>La tua prenotazione</h2>
+              <p><strong>{miaPrenotazione.data}</strong> alle <strong>{miaPrenotazione.orario}</strong> per <strong>{miaPrenotazione.numeroPersone} persone</strong></p>
+              <div style={{display:"flex",gap:".75rem",justifyContent:"center",flexWrap:"wrap"}}>
+                <Button variant="warning" className="prenota-pulsante" onClick={() => setModifica(true)}>Modifica</Button>
+                <Button variant="outline-danger" className="prenota-pulsante" onClick={eliminaMia}>Elimina</Button>
+              </div>
+            </div>
+          )}
+          {miaPrenotazione && modifica && (
+            <Form onSubmit={salvaModifica} className="prenota-form" style={{marginBottom:"1.5rem"}}>
+              <h2>Modifica prenotazione</h2>
+              <Form.Group><Form.Label>Giorno</Form.Label><Form.Control type="date" value={miaPrenotazione.data} onChange={(e)=>setMiaPrenotazione({...miaPrenotazione,data:e.target.value})} required /></Form.Group>
+              <div className="prenota-campi">
+                <Form.Group><Form.Label>Orario</Form.Label><Form.Select value={miaPrenotazione.orario} onChange={(e)=>setMiaPrenotazione({...miaPrenotazione,orario:e.target.value})} required>{Array.from({length:32},(_,i)=>{const m=16*60+i*15;const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;return <option key={v} value={v}>{v}</option>;})}</Form.Select></Form.Group>
+                <Form.Group><Form.Label>Numero di persone</Form.Label><Form.Control type="number" inputMode="numeric" pattern="[0-9]*" min="1" max="45" value={miaPrenotazione.numeroPersone} onChange={(e)=>setMiaPrenotazione({...miaPrenotazione,numeroPersone:e.target.value})} required /></Form.Group>
+              </div>
+              <div style={{display:"flex",gap:".75rem",flexWrap:"wrap"}}>
+                <Button variant="warning" type="submit" className="prenota-pulsante">Salva modifica</Button>
+                <Button variant="outline-secondary" className="prenota-pulsante" onClick={()=>setModifica(false)}>Annulla</Button>
+              </div>
+            </Form>
+          )}
           {alertMessage && (
             <Alert variant={alertVariant} className="prenota-alert-errore text-center" role="alert">
               {alertMessage}
