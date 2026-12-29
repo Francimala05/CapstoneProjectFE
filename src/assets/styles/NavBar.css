@@ -85,10 +85,12 @@
 
 @media (max-width: 991.98px) {
   .custom-navbar-brand img {
-    height: 64px !important;
+    height: 46px !important;
   }
   .navbar .navbar-collapse {
     text-align: center;
     padding-bottom: 0.75rem;
   }
 }
+
+.navbar-pizzapazza { padding-top: 0.15rem; padding-bottom: 0.15rem; }
