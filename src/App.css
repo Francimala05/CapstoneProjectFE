@@ -184,11 +184,12 @@ footer {
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
-    transform: translateY(110%);
+    transform: translateY(calc(110% + 30px)); visibility: hidden;
     transition: transform 0.35s ease;
   }
   .barra-fluttuante.visibile {
     transform: translateY(0);
+    visibility: visible;
   }
   .barra-azione {
     display: flex;
@@ -212,11 +213,6 @@ footer {
   .barra-azione:active {
     background: rgba(255, 193, 7, 0.15);
   }
-  .barra-azione-prenota {
-    background: rgba(255, 193, 7, 0.85);
-    color: var(--grigio-scuro);
-  }
-  .barra-azione-prenota svg {
-    color: var(--grigio-scuro);
-  }
+  .barra-azione-prenota { color: var(--crema); }
+  .barra-azione-prenota svg { color: var(--giallo); }
 }
