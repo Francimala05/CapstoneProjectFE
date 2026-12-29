@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { isProprietario } from "../utils/auth";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BsCalendarCheck, BsJournalText, BsTelephone } from "react-icons/bs";
 
 /**
@@ -10,6 +10,8 @@ import { BsCalendarCheck, BsJournalText, BsTelephone } from "react-icons/bs";
 function BarraFluttuante() {
   const [visibile, setVisibile] = useState(false);
   const proprietario = isProprietario();
+  const location = useLocation();
+  const vaiSuSeStessa = (path) => (e) => { if (decodeURIComponent(location.pathname) === path) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
 
   useEffect(() => {
     const onScroll = () => setVisibile(window.scrollY > 300);
@@ -30,11 +32,11 @@ function BarraFluttuante() {
         <BsTelephone />
         Chiama
       </a>
-      <Link className="barra-azione" to="/menù">
+      <Link className="barra-azione" to="/menù" onClick={vaiSuSeStessa("/menù")}>
         <BsJournalText />
         Menù
       </Link>
-      <Link className="barra-azione barra-azione-prenota" to="/prenota">
+      <Link className="barra-azione barra-azione-prenota" to="/prenota" onClick={vaiSuSeStessa("/prenota")}>
         <BsCalendarCheck />
         Prenota
       </Link>
