@@ -84,9 +84,11 @@ const Footer = () => {
       </div>
 
       <div className="footer-fondo">
-        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.5.0
+        © {currentYear} Pizza Pazza di Malafronte Leandro · V 1.5.1
         <br />
         Designed by Francesco Malafronte
+        <br />
+        <span className="footer-privacy">Privacy: nome e telefono raccolti solo per gestire la prenotazione, non ceduti a terzi. Cookie tecnici, nessun tracciamento pubblicitario.</span>
         <br />
         <Link to="/proprietario" className="footer-area-proprietario">
           Area proprietario
